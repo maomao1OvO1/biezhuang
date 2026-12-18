@@ -12,10 +12,29 @@ Keywords: OPPO high-risk app block, ColorOS install blocked, disable OPPO appdet
 ![tested](https://img.shields.io/badge/tested-OPPO%20K13%20Turbo%20Pro-0F8A6A)
 ![needs](https://img.shields.io/badge/needs-Shizuku-1f6feb)
 ![license](https://img.shields.io/badge/license-MIT-green)
+![Serious warning: read before use](https://img.shields.io/badge/%E2%9B%94%20%E4%B8%A5%E9%87%8D%E8%AD%A6%E5%91%8A-%E4%BD%BF%E7%94%A8%E5%89%8D%E5%BF%85%E8%AF%BB-CF222E?style=for-the-badge)
 
 <p align="center">
   <img src="docs/icon.png" alt="BieZhuang icon: a red cross over OPPO's Secure app installation icon" width="320">
 </p>
+
+---
+
+## ⛔ WARNING: READ THIS BEFORE USE
+
+> [!CAUTION]
+> **This is not a tool for everyone. By installing or using it, you confirm that you accept every risk below:**
+>
+> - **It disables ColorOS's "high-risk app" warning.** While disabled, malicious, scam or counterfeit APKs may no longer be flagged by the system — you bear the consequences.
+> - **It weakens the system's security protection.** Disabling Phone Manager may break or impair virus scanning, cleaning and system optimisation; disabling Secure app installation may break OPPO's store, app details or install-guide pages.
+> - **Use it only on a phone you own and are authorised to modify.** Do not try it on someone else's phone, and do not use it to bypass controls you are not authorised to bypass.
+> - **Disable only temporarily while installing an APK you trust; turn both switches back to enabled immediately afterwards.** Do not leave it off long-term, and do not treat it as an everyday optimiser.
+> - **Never disable `com.android.packageinstaller` or any system component outside the whitelist.** This app only controls two fixed switches; you are responsible for any other mistake.
+> - **Uninstalling 「别装」 does not restore the components automatically.** Turn both switches back on before uninstalling.
+> - **This tool does not verify whether an APK is safe, and it will not stop you from installing malware.** Install only from sources you trust; this repository does not provide APK downloads or security endorsements.
+> - **System updates, factory resets or future OPPO policy changes may re-enable the components, remove shortcuts or break the switches.** No "permanent disabling of security" is promised.
+> - **The software is provided "as is", without warranty of any kind, express or implied.** Any failed installs, system problems, data loss, warranty or compliance issues caused by using it are your own responsibility.
+> - **If you do not understand any item above, or are not willing to accept these risks: do not install and do not use it.**
 
 ---
 
@@ -43,7 +62,10 @@ adb shell pm enable --user 0 com.oplus.appdetail
 adb shell pm enable --user 0 com.coloros.phonemanager
 ```
 
-Doing that from a PC every time is tedious. General-purpose freezing tools (for example Hail or App Freezer) can also do it, but they show you **a long list of apps** and leave it to you to remember which ones are safe to disable. Disabling `com.android.packageinstaller` by mistake can brick the phone.
+Doing that from a PC every time is tedious. General-purpose freezing tools (for example Hail or App Freezer) can also do it, but they show you **a long list of apps** and leave it to you to remember which ones are safe to disable.
+
+> [!CAUTION]
+> **Never disable `com.android.packageinstaller` (Package installer)! It is the real core system installer; a mistake can leave the phone unable to boot, unable to enter the system, or unable to install/uninstall apps. This project never touches it, and only lets you control the two fixed switches.**
 
 So 「别装」 was built with two constraints:
 
@@ -132,17 +154,21 @@ Requirements:
 2. Open 「别装」 and allow it to use Shell in Shizuku's permission dialog.
 3. The top-right must show **Shell 在线** before the switches work.
 
-> Note: this APK is not in OPPO's app store, so the first installation of 「别装」 itself may also be flagged as “high risk” or an unknown source by the same installer. That is exactly why this app exists. Download it only from this repository's Releases and decide for yourself whether you want to disable system components.
->
-> If ColorOS blocks the install outright, temporarily use ADB on a computer:
->
-> ```sh
-> adb shell pm disable-user --user 0 com.oplus.appdetail
-> adb install biezhuang-v1.0.0.apk
-> adb shell pm enable --user 0 com.oplus.appdetail
-> ```
->
-> After it is installed, the two switches in the app replace those ADB commands.
+> [!CAUTION]
+> **This APK is not in OPPO's app store, so the first installation of 「别装」 itself may also be flagged as “high risk” or an unknown source by the same installer.** Download it only from this repository's Releases and decide for yourself whether you want to disable system components. **Do not install copies forwarded through cloud drives or chat groups, renamed builds, or “cracked” versions — this tool will not verify whether an APK is safe.**
+
+If ColorOS blocks the install outright, temporarily use ADB on a computer:
+
+```sh
+adb shell pm disable-user --user 0 com.oplus.appdetail
+adb install biezhuang-v1.0.0.apk
+adb shell pm enable --user 0 com.oplus.appdetail
+```
+
+> [!CAUTION]
+> **Temporarily disabling components through ADB also turns off the system's security protection.** Immediately run the `pm enable` command above after installing; do not leave them disabled long-term or leave that state for someone else.
+
+After it is installed, the two switches in the app replace those ADB commands.
 
 ### Build from source
 
@@ -171,24 +197,24 @@ The result is `别装.apk` in the repository root; the script also runs `apksign
    - tap **应用安装器** and wait until it says `已停用`;
    - if a block still appears, also disable **手机管家**;
    - install what you need;
-   - come back and turn the switches back to `已启用` (strongly recommended).
+   - come back and turn the switches back to `已启用` (**⚠️ restore them immediately, don't forget!**).
 4. If Phone Manager's home shortcut disappeared: tap **手机管家** in the hint → top-right `⋮` → `设置` → bottom `添加手机管家快捷方式`.
 
-> **Restore both switches after you finish installing.** While they are disabled, ColorOS's security scanning and warnings are off — install only APKs you trust.
+> [!CAUTION]
+> **⚠️ Restore both switches after you finish installing — don't forget!** While they are disabled, ColorOS's security scanning and warnings are off, and **malicious, scam or counterfeit APKs may no longer be flagged either**. Install only APKs you trust; **do not install packages from unknown sources, and do not open unfamiliar links or APK files while the switches are off.**
 
 ## Uninstall / restore
 
 1. Turn both switches back to **已启用**.
 2. Uninstall 「别装」 from system settings.
 
-If you already uninstalled the app while a component was disabled, use ADB to restore:
+> [!CAUTION]
+> **Uninstalling 「别装」 does not automatically re-enable the components; Android stores that state separately.** Turn both switches back to 「已启用」 before uninstalling. If you have already uninstalled the app while a component was disabled, Android will not restore it for you — run these ADB commands manually:
 
 ```sh
 adb shell pm enable --user 0 com.oplus.appdetail
 adb shell pm enable --user 0 com.coloros.phonemanager
 ```
-
-Uninstalling 「别装」 does **not** automatically re-enable the components; Android stores that state separately.
 
 ## Troubleshooting
 
@@ -205,6 +231,10 @@ Uninstalling 「别装」 does **not** automatically re-enable the components; A
 
 ## Known limitations
 
+- **Do not leave it disabled long-term.** This is an emergency switch, not an everyday optimiser or battery saver; keep both switches back at 「已启用」 when you are not using them.
+- **This tool does not verify whether an APK is safe.** It does not inspect installers, scan for viruses or endorse any APK; while disabled, install only APKs from sources you trust.
+- **Do not use it on a device that is not yours.** Company, school or other managed devices may prohibit this; make sure you are authorised to modify the phone and comply with applicable law and device terms.
+- **The author accepts no liability for any loss.** This includes, without limitation, system problems, failed installs, data loss, invalidated warranty, account or property loss, and compliance liability.
 - Targets **only the two OPPO / ColorOS package names** above. Other brands normally show 「未安装」. OnePlus / realme international builds and other ColorOS versions are **untested**.
 - Tested only on **OPPO K13 Turbo Pro (PLE110, ColorOS 16, Android 16)**. No root is needed or supported.
 - Requires a **running** Shizuku service. If Shizuku does not auto-start after a reboot, start it first.
@@ -279,7 +309,10 @@ The release page includes the APK's SHA-256. Clone the repo and build it yoursel
 
 **Is it safe?**
 
-Source and permissions are public, and it has no network access or background service. Functionally, however, it disables the system install gatekeeper and Phone Manager scanning — that is a real risk. Install only APKs you trust and restore the switches afterwards.
+Source and permissions are public, and it has no network access or background service.
+
+> [!CAUTION]
+> **But "open to inspection" does not mean "no risk": functionally, it disables the system's install security gatekeeper and Phone Manager scanning.** Install only APKs you trust and restore the switches afterwards; **do not leave this tool switched off long-term, and if you are not willing to accept the risk, do not install or use it.**
 
 ## Quick reference
 
@@ -299,3 +332,8 @@ MIT License © 2026 maomao1OvO1. Full text in [LICENSE](LICENSE).
 Third-party components: Shizuku-API 13.1.5 (MIT, © 2021 RikkaW, `libs/Shizuku-API-LICENSE.txt`); AndroidX Annotation 1.3.0 (Apache-2.0). See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 Special thanks to RikkaW for [Shizuku](https://github.com/RikkaApps/Shizuku).
+
+---
+
+> [!CAUTION]
+> **One last reminder: this tool is only for people who know exactly what they are doing.** Disable it only temporarily when you really need to, and restore it immediately afterwards; **do not leave it disabled long-term, and do not use it on a device that is not yours**. **Any problems caused by using this tool are your own responsibility.**

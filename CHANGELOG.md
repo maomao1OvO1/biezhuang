@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased (docs)
+
+- README hero image: replaced the phone screenshot with the red-cross app icon
+- Expanded the README warnings (Chinese + English), added red GitHub `CAUTION` alerts and a red warning badge
+- Added explicit warnings about not touching `com.android.packageinstaller`, not using it on devices you do not own, not leaving it disabled, and liability
+
 ## v1.0.0 — 2026-12-19
 
 First public release.
