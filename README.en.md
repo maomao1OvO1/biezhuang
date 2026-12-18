@@ -13,7 +13,9 @@ Keywords: OPPO high-risk app block, ColorOS install blocked, disable OPPO appdet
 ![needs](https://img.shields.io/badge/needs-Shizuku-1f6feb)
 ![license](https://img.shields.io/badge/license-MIT-green)
 
-![The BieZhuang main screen](docs/screenshot-enabled.png)
+<p align="center">
+  <img src="docs/icon.png" alt="BieZhuang icon: a red cross over OPPO's Secure app installation icon" width="320">
+</p>
 
 ---
 

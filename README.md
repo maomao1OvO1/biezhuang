@@ -13,7 +13,9 @@
 ![needs](https://img.shields.io/badge/needs-Shizuku-1f6feb)
 ![license](https://img.shields.io/badge/license-MIT-green)
 
-![别装主界面](docs/screenshot-enabled.png)
+<p align="center">
+  <img src="docs/icon.png" alt="别装图标：红叉压在 OPPO 应用安装器图标上" width="320">
+</p>
 
 ---
 
