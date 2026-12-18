@@ -42,7 +42,7 @@
 
 只控制 OPPO / ColorOS 手机上的两个组件：**应用安装器**（`com.oplus.appdetail`）和 **手机管家**（`com.coloros.phonemanager`）。点一下停用，再点一下恢复。
 
-**MIT 许可证，全部源码都在本仓库**——可直接审查、修改、fork。
+**代码采用 MIT 许可证，全部源码都在本仓库**——可直接审查、修改、fork。**第三方图标、商标不在 MIT 授权范围内**，详见下文「图标、商标与免责声明」。
 
 关键词：别装 APK / OPPO 高风险应用 / ColorOS 禁止安装 / 应用安装器 / 手机管家 / 双开关 / Shizuku / Android debloat / disable OPPO appdetail。
 
@@ -375,9 +375,19 @@ A：源码和权限都公开可查，没有联网与后台服务。
 | 恢复手机管家桌面图标 | 提示里的 `手机管家` → `⋮ → 设置 → 添加桌面图标` | 原图标是 pinned shortcut |
 | 无联网保证 | `AndroidManifest.xml` 无 `INTERNET`；本地 WebView | 不依赖任何网络权限或 CDN |
 
+## 图标、商标与免责声明
+
+- **非官方项目**：本项目是独立的第三方开源项目，与 OPPO、ColorOS、一加、realme、Google 或 RikkaApps / Shizuku 没有任何隶属、合作、赞助或背书关系。文中提及的名称、图标仅用于说明与识别。
+- **图标来源（第三方素材）**：`docs/icon.png` 与应用启动图标（`app/src/main/res/mipmap-*/ic_launcher*.png`）是取自我个人测试机上 `com.oplus.appdetail` 自带的应用图标、再叠加红叉的二次修改版本。原始图标及相关美术作品、Android 机器人形象的著作权、商标权等均归各自权利人所有。**本项目作者不主张对原始图标拥有任何权利，也不代表已获得权利人的授权。**
+- **MIT 许可的范围**：本仓库的 MIT License 只适用于本项目的原创源代码、文档与原创素材，**不包含上述第三方图标 / 标识**。任何人 fork、再发布或商业使用本项目时，请自行评估并承担相应的知识产权风险；最稳妥的做法是**换成自己原创的图标**，不要沿用本仓库的第三方图标。
+- **使用目的与纠错**：该图标仅用于让用户一眼识别本工具所控制的组件（非官方、非商业性、不暗示背书）。如果任何权利人认为本仓库的图标、名称或引用方式不妥，请通过 GitHub Issue 联系；我们会尊重权利人的意愿，及时更换图标、调整名称或移除相关素材，不寻求争议。
+- **不构成许可或法律意见**：以上说明不构成对任何第三方知识产权的授权、许可或法律意见。对本项目（包括图标）的使用风险由使用者自行判断和承担。若你不确定所在法域是否允许相关使用，请勿再分发，或先取得权利人许可。
+
 ## 许可证
 
 MIT License © 2026 maomao1OvO1。完整文本见 [LICENSE](LICENSE)。
+
+MIT 仅覆盖本项目的原创软件；图标与商标的第三方权利见上文「图标、商标与免责声明」。
 
 第三方依赖：Shizuku-API 13.1.5（MIT，© 2021 RikkaW，`libs/Shizuku-API-LICENSE.txt`）；AndroidX Annotation 1.3.0（Apache-2.0）。详见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
 

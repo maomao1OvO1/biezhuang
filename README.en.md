@@ -42,7 +42,7 @@
 
 Two switches for two ColorOS components: **应用安装器 / Secure app installation** (`com.oplus.appdetail`) and **手机管家 / Phone Manager** (`com.coloros.phonemanager`). Tap once to disable, tap again to restore.
 
-**MIT licensed — all source code lives in this repository.** Read it, audit it, modify it, fork it.
+**The code is MIT licensed and all source code lives in this repository.** Read it, audit it, modify it, fork it. **Third-party icons and trademarks are outside the scope of the MIT licence** — see “Icon, trademarks and disclaimer” below.
 
 Keywords: OPPO high-risk app block, ColorOS install blocked, disable OPPO appdetail, disable ColorOS phone manager, Shizuku, Android utility, debloat, two switches.
 
@@ -375,9 +375,19 @@ Source and permissions are public, and it has no network access or background se
 | Restore Phone Manager shortcut | hint's `手机管家` → `⋮ → 设置 → 添加桌面图标` | Its icon is a pinned shortcut |
 | No network guarantee | no `INTERNET` in manifest; local WebView | no network permission or CDN |
 
+## Icon, trademarks and disclaimer
+
+- **Not an official project.** This is an independent open-source project. It is not affiliated with, sponsored by, or endorsed by OPPO, ColorOS, OnePlus, realme, Google, or RikkaApps / Shizuku. Names and icons are mentioned for identification only.
+- **Icon source (third-party artwork).** `docs/icon.png` and the launcher icons in `app/src/main/res/mipmap-*/ic_launcher*.png` are a modified version of the app icon extracted from `com.oplus.appdetail` on the author's own test phone, with a red cross added. All copyright, trademark and other rights in the original artwork and the Android robot belong to their respective owners. **The author claims no rights in the original artwork and does not represent that any licence has been obtained.**
+- **Scope of the MIT licence.** The MIT License in this repository applies only to the project's original source code, documentation and original assets. **It does not cover the third-party icon / marks described above.** If you fork, redistribute or use the project commercially, evaluate and bear the intellectual-property risks yourself; the safest option is to **replace the icon with your own original artwork**.
+- **Purpose and takedown-friendly correction.** The icon is used solely to help users identify which component this tool controls (unofficial, non-commercial, no endorsement implied). If any rights holder objects to the icon, name or references used here, please open a GitHub Issue; we will respect the rights holder's wishes and promptly replace the icon, adjust the name or remove the material. We do not seek a dispute.
+- **No licence or legal advice.** This notice is not a licence to, or legal advice on, any third-party intellectual property. You use the project (including its icon) at your own risk. If you are not sure whether redistribution is permitted in your jurisdiction, do not redistribute it or obtain permission from the rights holder first.
+
 ## License
 
 MIT License © 2026 maomao1OvO1. Full text in [LICENSE](LICENSE).
+
+MIT covers only this project's original software; third-party rights in the icon and trademarks are addressed in “Icon, trademarks and disclaimer” above.
 
 Third-party components: Shizuku-API 13.1.5 (MIT, © 2021 RikkaW, `libs/Shizuku-API-LICENSE.txt`); AndroidX Annotation 1.3.0 (Apache-2.0). See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 

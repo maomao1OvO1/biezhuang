@@ -19,3 +19,9 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---
+
+Note on third-party artwork and trademarks
+
+The MIT License above covers this project's original source code, documentation and original assets only. It does NOT grant any licence to third-party artwork or trademarks. In particular, docs/icon.png and the launcher icons in app/src/main/res/mipmap-*/ are a modified version of the icon from OPPO's com.oplus.appdetail (with a red cross added), used only for identification. Copyright and trademark rights in the original artwork and the Android robot belong to their respective owners. The author claims no rights in, and does not represent any authorization for, the original artwork. If you are a rights holder and object to this use, please open an issue; the artwork will be replaced or removed. For forks or redistribution, replace the icon with your own original artwork. See the README section “图标、商标与免责声明” / “Icon, trademarks and disclaimer”.
