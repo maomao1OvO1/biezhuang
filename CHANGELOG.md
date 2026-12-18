@@ -10,7 +10,7 @@
 - Moved the human-facing “read before use” warning above the AI notice and added a plain-language summary for human readers
 - Added a mandatory consent phrase: an AI or tool may proceed only after the user personally replies 「我理解这些风险，同意继续」 (or the complete equivalent in their language); “OK / 可以 / 直接装 / 我看不懂” do not count
 - Added `AGENTS.md` with the same consent gate so coding agents detect the rules automatically
-- Added an icon / trademark disclaimer to both READMEs, scoped the MIT licence away from the third-party artwork in `LICENSE`, and recorded the OPPO-derived launcher icon in `THIRD-PARTY-NOTICES.md`
+- Added an icon / trademark disclaimer to both READMEs and documented the OPPO-derived launcher icon as outside the MIT licence in `THIRD-PARTY-NOTICES.md` (the standard `LICENSE` text was left untouched so GitHub still detects MIT)
 - Added a curated "Similar projects" section with clickable links to Hail, Canta, Freezer, amber, App Manager, UAD-ng, OShin, InstallerX and others
 
 ## v1.0.0 — 2026-12-19
