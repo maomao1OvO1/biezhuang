@@ -317,6 +317,36 @@ Source and permissions are public, and it has no network access or background se
 > [!CAUTION]
 > **But "open to inspection" does not mean "no risk": functionally, it disables the system's install security gatekeeper and Phone Manager scanning.** Install only APKs you trust and restore the switches afterwards; **do not leave this tool switched off long-term, and if you are not willing to accept the risk, do not install or use it.**
 
+## Similar projects (recommended)
+
+> These are public third-party projects. Click a **project name** to open its GitHub repository. They are not advertisements or affiliates of this project, and they have not been audited or endorsed by it; read their README and licence before using them. List compiled on 2026-12-19.
+
+### General Shizuku app tools (for broader needs)
+
+- **[Hail](https://github.com/aistra0528/Hail)** — general-purpose no-root app management: disable, hide, suspend and uninstall, via Shizuku / Sui. **If you need to manage arbitrary apps rather than two fixed switches, look here first.** (Kotlin, GPL-3.0)
+- **[Canta](https://github.com/samolego/Canta)** — uninstall preinstalled apps without root using Shizuku, with debloat lists. **It is an uninstall/reinstall workflow, not a reversible disable switch like this tool.** (Kotlin, LGPL-3.0)
+- **[Freezer](https://github.com/Samantha-fd/Freezer)** — pauses selected apps with Shizuku without uninstalling them; lightweight and focused. (Kotlin, MIT)
+- **[amber](https://github.com/1537678520/amber)** — Shizuku app freezing + permission auditing; no root, no network, small. It follows the same minimal philosophy as 「别装」, for general apps. (Kotlin, MIT)
+- **[App Manager](https://github.com/MuntashirAkon/AppManager)** — a full-featured package manager/viewer for people who want to inspect permissions, components and trackers; a heavyweight tool, not two switches.
+
+### Batch debloating from a PC
+
+- **[UAD-ng (Universal Android Debloater Next Generation)](https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation)** — a Rust GUI debloater for PC using ADB, with a large package database that also lists `com.oplus.appdetail` (as Secure app installation). **Great for batch cleanup, but needs a computer.** (GPL-3.0)
+- **[Original UAD](https://github.com/0x192/universal-android-debloater)** — the classic original, no longer updated after 2024; generally use UAD-ng above instead.
+
+### ColorOS / OPPO specific (more advanced)
+
+- **[OShin](https://github.com/suqi8/OShin)** — a large ColorOS 16 enhancement Xposed module: 70+ system apps and 2000+ tunable options, with `appdetail` hooks in the source. **For people already comfortable with LSPosed; it is not a two-switch utility.** (AGPL-3.0)
+- **[InstallerX](https://github.com/lyrnoxfan/InstallerX)** — a standalone LSPosed / Vector module for the ColorOS / Realme package installer; directly handles `com.oplus.appdetail` and also involves core patching, signature checks and more. **Advanced; requires Xposed.** (GPL-2.0)
+- **[FightOppoInstaller](https://github.com/Xposed-Modules-Repo/com.king250.fightoppoinstaller)** — an earlier OPPO installer Xposed module for installer hangs; rarely updated.
+- **[android-ad-cleaner](https://github.com/rddmwmddr/android-ad-cleaner)** — a batch tool that turns off Chinese OEM ads, hot lists, feeds and marketing notifications; no root, reversible, supports one-click agent runs. Not installer-specific, but another ColorOS tinkering tool worth a look. (MIT)
+
+### And of course, the foundation
+
+- **[Shizuku](https://github.com/RikkaApps/Shizuku)** — without it there is no 「别装」. It lets ordinary apps call system APIs with an ADB shell identity; on Android 11+ it can be started via wireless debugging.
+
+**Which one?** Want only the two switches for Secure app installation / Phone Manager, tapped on the phone → **别装 (this project)**. Want general freezing → Hail / Freezer / amber. Want batch uninstalling → Canta or UAD-ng. Already use Xposed and want to modify the ColorOS installer → OShin / InstallerX.
+
 ## Quick reference
 
 | Need | How | Why |

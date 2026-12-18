@@ -6,6 +6,7 @@
 - Expanded the README warnings (Chinese + English), added red GitHub `CAUTION` alerts and a red warning badge
 - Added explicit warnings about not touching `com.android.packageinstaller`, not using it on devices you do not own, not leaving it disabled, and liability
 - Added a dedicated notice requiring AI agents, scripts and other tools acting on someone's behalf to explain the full situation and risks to the user they serve before acting
+- Added a curated "Similar projects" section with clickable links to Hail, Canta, Freezer, amber, App Manager, UAD-ng, OShin, InstallerX and others
 
 ## v1.0.0 — 2026-12-19
 

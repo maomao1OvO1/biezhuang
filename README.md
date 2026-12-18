@@ -317,6 +317,36 @@ A：源码和权限都公开可查，没有联网与后台服务。
 > [!CAUTION]
 > **但「公开可查」不等于「没有风险」：从功能上说，它停用的就是系统的安装安全拦截和手机管家扫描。** 只装你信任的 APK，装完就恢复开关，**不要把这份工具长期留在关闭状态**；**如果不愿承担风险，就不要安装、不要使用**。
 
+## 类似项目推荐
+
+> 下面都是公开的第三方项目，点击**项目名**可直接跳到它们的 GitHub 仓库。它们不是本项目的广告或附属品，也未经过本项目审计或担保；使用前请阅读各自的 README 和许可证。收录日期：2026-12-19。
+
+### 通用 Shizuku 应用工具（需要更全功能时看这里）
+
+- **[Hail](https://github.com/aistra0528/Hail)** — 免 root 的通用应用管理：停用、隐藏、暂停、卸载，支持 Shizuku / Sui。**如果你需要的不是两个固定开关，而是管理任意应用，首选看看它。**（Kotlin，GPL-3.0）
+- **[Canta](https://github.com/samolego/Canta)** — 用 Shizuku 免 root 卸载预装应用，可配合去臃肿清单使用。**它走的是卸载/重装路线，不是本工具这种可逆的停用开关。**（Kotlin，LGPL-3.0）
+- **[Freezer](https://github.com/Samantha-fd/Freezer)** — 用 Shizuku 暂停选中的应用而不卸载，轻量、专注。（Kotlin，MIT）
+- **[amber](https://github.com/1537678520/amber)** — Shizuku 应用冻结 + 权限审计；不 root、不联网、体积小。和「别装」一样走极简路线，不过管理范围是通用应用。（Kotlin，MIT）
+- **[App Manager](https://github.com/MuntashirAkon/AppManager)** — 全功能的包管理器/查看器，适合想深入查看权限、组件、跟踪记录的人；是重量级工具，不是两个开关。
+
+### 电脑端批量精简
+
+- **[UAD-ng（Universal Android Debloater Next Generation）](https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation)** — Rust 写的电脑端 ADB GUI 精简工具，带大型包数据库；其中也收录了 `com.oplus.appdetail`（列作 Secure app installation）。**适合批量整理，但每次要连电脑。**（GPL-3.0）
+- **[原版 UAD](https://github.com/0x192/universal-android-debloater)** — 经典原版，2024 年后未再更新；一般建议直接看上面的 UAD-ng。
+
+### ColorOS / OPPO 专用（偏进阶）
+
+- **[OShin](https://github.com/suqi8/OShin)** — 面向 ColorOS 16 的大型系统增强 Xposed 模块，70+ 系统应用、2000+ 可调选项，代码里也有 `appdetail` 相关 hook。**适合已经会用 LSPosed 的人，不是两个开关的小工具。**（AGPL-3.0）
+- **[InstallerX](https://github.com/lyrnoxfan/InstallerX)** — ColorOS / Realme 应用安装器的独立 LSPosed / Vector 模块，直接处理 `com.oplus.appdetail`，还涉及核心破解、签名校验等。**偏进阶，需要 Xposed。**（GPL-2.0）
+- **[FightOppoInstaller](https://github.com/Xposed-Modules-Repo/com.king250.fightoppoinstaller)** — 更早期的 OPPO 安装器 Xposed 模块，用来处理安装器卡住的问题；更新较少。
+- **[android-ad-cleaner](https://github.com/rddmwmddr/android-ad-cleaner)** — 关掉国产安卓广告 / 热搜 / 资讯推荐和营销推送的批量工具，不 root、可还原，支持 AI 智能体一键执行。不是安装器专用，但同为 ColorOS 折腾工具，值得一看。（MIT）
+
+### 当然，还有底座
+
+- **[Shizuku](https://github.com/RikkaApps/Shizuku)** — 没有它就没有「别装」。它让普通 App 以 ADB shell 身份调用系统 API，Android 11+ 可通过无线调试启动。
+
+**怎么选？** 只要「应用安装器 / 手机管家」两个开关、想在手机上点一下就用 → **别装**。想要通用冻结 → Hail / Freezer / amber。想批量卸载 → Canta 或 UAD-ng。已经熟悉 Xposed 并想改造 ColorOS 安装器 → OShin / InstallerX。
+
 ## 原理速查表
 
 | 需求 | 怎么做 | 为什么 |
