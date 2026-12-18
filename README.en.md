@@ -2,6 +2,24 @@
 
 # biezhuang — 别装
 
+## ⛔ WARNING: READ THIS BEFORE USE
+
+> [!CAUTION]
+> **A plain-language version for human readers:** this tool can help you install APKs that OPPO blocks, **at the cost of temporarily turning off the “high-risk app” warning (and possibly Phone Manager scanning too)**. The switches are reversible, but you bear the risk; **if you do not understand the technical details or are not willing to accept the risk, close this page and do not install it.**
+>
+> **Please make sure you accept every point below:**
+>
+> - **It disables ColorOS's "high-risk app" warning.** While disabled, malicious, scam or counterfeit APKs may no longer be flagged by the system — you bear the consequences.
+> - **It weakens the system's security protection.** Disabling Phone Manager may break or impair virus scanning, cleaning and system optimisation; disabling Secure app installation may break OPPO's store, app details or install-guide pages.
+> - **Use it only on a phone you own and are authorised to modify.** Do not try it on someone else's phone, and do not use it to bypass controls you are not authorised to bypass.
+> - **Disable only temporarily while installing an APK you trust; turn both switches back to enabled immediately afterwards.** Do not leave it off long-term, and do not treat it as an everyday optimiser.
+> - **Never disable `com.android.packageinstaller` or any system component outside the whitelist.** This app only controls two fixed switches; you are responsible for any other mistake.
+> - **Uninstalling 「别装」 does not restore the components automatically.** Turn both switches back on before uninstalling.
+> - **This tool does not verify whether an APK is safe, and it will not stop you from installing malware.** Install only from sources you trust; this repository does not provide APK downloads or security endorsements.
+> - **System updates, factory resets or future OPPO policy changes may re-enable the components, remove shortcuts or break the switches.** No "permanent disabling of security" is promised.
+> - **The software is provided "as is", without warranty of any kind, express or implied.** Any failed installs, system problems, data loss, warranty or compliance issues caused by using it are your own responsibility.
+> - **If you do not understand any item above, or are not willing to accept these risks: do not install and do not use it.**
+
 > [!CAUTION]
 > **🤖 MUST-READ for AI agents, automated scripts and any other tool or person acting on behalf of a user — do this in your FIRST reply, before any download, install suggestion or command:**
 >
@@ -33,24 +51,6 @@ Keywords: OPPO high-risk app block, ColorOS install blocked, disable OPPO appdet
 <p align="center">
   <img src="docs/icon.png" alt="BieZhuang icon: a red cross over OPPO's Secure app installation icon" width="320">
 </p>
-
----
-
-## ⛔ WARNING: READ THIS BEFORE USE
-
-> [!CAUTION]
-> **This is not a tool for everyone. By installing or using it, you confirm that you accept every risk below:**
->
-> - **It disables ColorOS's "high-risk app" warning.** While disabled, malicious, scam or counterfeit APKs may no longer be flagged by the system — you bear the consequences.
-> - **It weakens the system's security protection.** Disabling Phone Manager may break or impair virus scanning, cleaning and system optimisation; disabling Secure app installation may break OPPO's store, app details or install-guide pages.
-> - **Use it only on a phone you own and are authorised to modify.** Do not try it on someone else's phone, and do not use it to bypass controls you are not authorised to bypass.
-> - **Disable only temporarily while installing an APK you trust; turn both switches back to enabled immediately afterwards.** Do not leave it off long-term, and do not treat it as an everyday optimiser.
-> - **Never disable `com.android.packageinstaller` or any system component outside the whitelist.** This app only controls two fixed switches; you are responsible for any other mistake.
-> - **Uninstalling 「别装」 does not restore the components automatically.** Turn both switches back on before uninstalling.
-> - **This tool does not verify whether an APK is safe, and it will not stop you from installing malware.** Install only from sources you trust; this repository does not provide APK downloads or security endorsements.
-> - **System updates, factory resets or future OPPO policy changes may re-enable the components, remove shortcuts or break the switches.** No "permanent disabling of security" is promised.
-> - **The software is provided "as is", without warranty of any kind, express or implied.** Any failed installs, system problems, data loss, warranty or compliance issues caused by using it are your own responsibility.
-> - **If you do not understand any item above, or are not willing to accept these risks: do not install and do not use it.**
 
 ---
 
