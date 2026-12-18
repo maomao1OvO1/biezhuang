@@ -1,0 +1,299 @@
+# 别装
+
+中文 | [English](README.en.md)
+
+只控制 OPPO / ColorOS 手机上的两个组件：**应用安装器**（`com.oplus.appdetail`）和 **手机管家**（`com.coloros.phonemanager`）。点一下停用，再点一下恢复。
+
+**MIT 许可证，全部源码都在本仓库**——可直接审查、修改、fork。
+
+关键词：别装 APK / OPPO 高风险应用 / ColorOS 禁止安装 / 应用安装器 / 手机管家 / 双开关 / Shizuku / Android debloat / disable OPPO appdetail。
+
+![platform](https://img.shields.io/badge/platform-Android%206.0%2B%20%2F%20ColorOS%2016-lightgrey)
+![tested](https://img.shields.io/badge/tested-OPPO%20K13%20Turbo%20Pro-0F8A6A)
+![needs](https://img.shields.io/badge/needs-Shizuku-1f6feb)
+![license](https://img.shields.io/badge/license-MIT-green)
+
+![别装主界面](docs/screenshot-enabled.png)
+
+---
+
+## 为什么写这个
+
+在 OPPO ColorOS 16 上装第三方 APK 时，「应用安装器」经常弹出一页 **高风险应用**：
+
+> 高风险应用损害设备、数据或资产安全，暂时无法安装。
+> 此应用经工信部检测存在违规收集个人信息、恶意定向推送信息等行为……
+
+页面只有“取消安装”和“搜索相关应用”，没有“继续安装”。被拦的不只是来路不明的软件，**Shizuku Next 这种开发工具也会被拦**。而真正干活的是两个系统组件：
+
+| 组件 | 包名 | 它管什么 |
+|---|---|---|
+| 应用安装器 | `com.oplus.appdetail` | 第三方 APK 安装时的风险扫描 / 拦截引导页 |
+| 手机管家 | `com.coloros.phonemanager` | ColorOS 的安全扫描、清理与系统优化 |
+
+常规做法是接电脑用 ADB 临时停用：
+
+```sh
+adb shell pm disable-user --user 0 com.oplus.appdetail
+adb shell pm disable-user --user 0 com.coloros.phonemanager
+# 装完东西再改回来
+adb shell pm enable --user 0 com.oplus.appdetail
+adb shell pm enable --user 0 com.coloros.phonemanager
+```
+
+但每次装个包都要找电脑、开终端，太麻烦。通用冻结工具（如 Hail、App Freezer）也能做到，不过它们给的是**一长串应用列表**，还要分清哪个能停、哪个不能停；停错 `com.android.packageinstaller` 可能直接开不了机。
+
+于是做了「别装」：
+
+- **只有两个开关**，对应上面两个包；代码里是硬编码白名单，不接受任何其他包名
+- 点一下停用，再点一下恢复，**不卸载、不删数据**
+- 通过 [Shizuku](https://shizuku.rikka.app/) 取得 ADB shell 权限，**不需要 root**
+- 本地 WebView 界面，**无联网、无遥测、无账号**
+- 图标是 OPPO「应用安装器」原图标加一个红叉——一眼就知道它是负责“装”的
+
+> 名字叫「别装」，但它不阻止你安装任何东西：真正做决定的还是你自己。它只是把系统的“高风险”拦截器暂时关掉，并把开关放在你手里。
+
+## 它做什么
+
+| 你做的事 | 结果 |
+|---|---|
+| 打开 App | 显示两个组件当前是「已启用」还是「已停用」；未安装 / Shell 离线也会写明 |
+| 点「应用安装器」 | 已启用 → 执行 `pm disable-user --user 0 com.oplus.appdetail` → 变「已停用」；再点一次恢复 |
+| 点「手机管家」 | 已启用 → 执行 `pm disable-user --user 0 com.coloros.phonemanager` → 变「已停用」；再点一次恢复 |
+| 两个都停用后重启 | 状态**仍然保持**（`disable-user` 会落盘，不是临时强停） |
+| 手机管家桌面图标不见了 | 提示行里的 **手机管家** 可直接点到手机管家首页：`右上角 ⋮ → 设置 → 添加桌面图标` |
+| 开机 / Shizuku 没启动 | 右上角显示「Shell 离线」，开关不可操作；先启动 Shizuku |
+
+特点：
+
+- **最小白名单**：只控制 `com.oplus.appdetail` 和 `com.coloros.phonemanager`
+- **可逆**：不卸载系统组件，不删数据；点回开关就恢复
+- **无 INTERNET 权限**：界面从 APK 自带 assets 加载，所有符号操作只交给 Shizuku
+- **状态来自系统**：每次切换前后读取 `pm list packages` / `pm list packages -d`，不靠本地缓存猜
+- **快速点击防抖**：所有操作在单一工作线程排队，切换期间再点不会重复执行
+- **出问题能看见**：读取或切换失败时在界面下方显示错误文本
+
+## 它是怎么工作的
+
+### 1. 拿到 shell 身份
+
+App 声明 Shizuku 的权限 `moe.shizuku.manager.permission.API_V23`，接入 Shizuku Provider。用户在 Shizuku 里授权后，`Shizuku.pingBinder()` 为真，`Shizuku.checkSelfPermission()` 为已授权，界面右上角显示「Shell 在线」。
+
+App 用反射调用 Shizuku 提供的 private `newProcess(String[] cmd, String[] env, String cwd)` 来启动子进程，读取 stdout / stderr、`waitForTimeout` 和退出码。用到的命令只有这几条：
+
+```text
+sh -c "pm list packages"
+sh -c "pm list packages -d"
+sh -c "pm disable-user --user 0 com.oplus.appdetail"
+sh -c "pm enable --user 0 com.oplus.appdetail"
+```
+
+（`com.coloros.phonemanager` 同理。）
+
+### 2. 判断当前状态
+
+- 包在 `pm list packages` 输出中 → `installed = true`
+- 包在 `pm list packages -d` 输出中 → `disabled = true`
+
+界面只解析这两个包的行，其他行全部忽略。状态每 2 秒自动刷新一次，切换完成后也会立刻重读。若命令失败或权限不对，会重置/显示错误。
+
+### 3. 切换
+
+用户点卡片后，App 重新读一次当前状态，确保不是用过期缓存做相反操作；然后执行对应命令，再读状态验证。成功后弹一句「已停用 xxx」/「已恢复 xxx」。
+
+`pm disable-user --user 0` 和 `pm uninstall` 是两回事：
+
+| 操作 | 当前用户看不到/用不了 | 数据 | 恢复方式 |
+|---|---|---|---|
+| `pm disable-user --user 0`（本 App 用的） | 是 | 保留 | `pm enable --user 0` |
+| `pm uninstall --user 0` | 是（已卸载） | 删除 | `cmd package install-existing --user 0` / 重新安装 |
+
+### 4. 为什么多了那一句“手机管家图标没了？”
+
+**手机管家在 ColorOS 上本来就没有普通桌面图标**，桌面上的那个是它自己提供的 **固定快捷方式**（pinned shortcut，id 为 `com.oplus.phonemanager.pin_shortcut`）。停用手机管家后，这个快捷方式可能被桌面移除；重新启用组件后，桌面**不会自动把它放回来**。
+
+正确的恢复路径是打开手机管家 → 右上角 `⋮` → `设置` → `添加手机管家快捷方式`（这个入口在手机管家设置页的底部；有些版本叫“添加手机管家桌面图标”）。所以界面最下方留了一句提示，并把 **手机管家** 四个字做成可点击链接——点一下会直接用系统 Intent 打开手机管家的首页，不用回桌面翻。
+
+### 5. 界面
+
+界面是一个本地 WebView 页面（`assets/index.html`），没有前端框架、没有 CDN、没有外部字体图片。`WebViewClient.shouldInterceptRequest` 只把虚拟域名 `appassets.androidplatform.net` 映射到 APK 的 `assets/`，`shouldOverrideUrlLoading` 返回 `true` 阻止 webview 跳转到外部链接；应用本身连 `INTERNET` 权限都没有。
+
+## 安装
+
+### 普通安装
+
+在 [Releases](https://github.com/maomao1OvO1/biezhuang/releases) 下载 `biezhuang-v1.0.0.apk`，传到 OPPO 手机安装。
+
+前提：
+
+1. 手机已装好 **[Shizuku](https://shizuku.rikka.app/)** 并启动服务。
+2. 打开「别装」，在 Shizuku 的授权弹窗里允许它使用 Shell。
+3. 界面右上角显示 **Shell 在线** 才能切换开关。
+
+> 注意：这个 APK 不在 OPPO 软件商店里，首次安装它时**同样可能**被 ColorOS 的“应用安装器”标成高风险或未知来源。这就是为什么需要这个 App。请只从本仓库的 Releases 下载，并自行确认你愿意承担停用系统组件的风险。
+>
+> 如果系统直接拦截安装，可以先在电脑上用 ADB 临时走一遍：
+>
+> ```sh
+> adb shell pm disable-user --user 0 com.oplus.appdetail
+> adb install biezhuang-v1.0.0.apk
+> adb shell pm enable --user 0 com.oplus.appdetail
+> ```
+>
+> 装好后，日常就可以用 App 里的两个开关代替电脑了。
+
+### 从源码构建
+
+环境：Windows + Windows PowerShell 5.1+、JDK 17、Android SDK Build-Tools 34 与 `platforms/android-34` 的 `android.jar`。不依赖 Gradle；`libs/` 里已经带了 Shizuku API 13.1.5 及其四个伴生 jar。
+
+```powershell
+# 指向你自己的 Android 工具链目录（下面结构：sdk/、jdk/）
+$env:ANDROID_TOOLCHAIN   = 'D:\android-toolchain'
+$env:JAVA_HOME           = 'D:\android-toolchain\jdk\jdk-17.0.2'   # 可选；默认用工具链里 jdk\jdk-17.0.2
+$env:BIEZHUANG_KEYSTORE  = 'D:\keys\my-release.keystore'
+$env:BIEZHUANG_KEY_ALIAS = 'myalias'
+$env:BIEZHUANG_STOREPASS = '你的库密码'
+$env:BIEZHUANG_KEYPASS   = '你的密钥密码'   # 可省略，默认同 STOREPASS
+powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
+```
+
+生成的 `别装.apk` 在仓库根目录。脚本还会用 `apksigner verify --print-certs` 校验。
+
+**本仓库不包含签名私钥。** `.gitignore` 排除了 `keystore/`、`build/`、`*.apk`；发布用的 `biezhuang-v1.0.0.apk` 是用维护者自己的密钥签名的，请不要用它来做你自己的发布版本。想验证源码和发行包一致，可按上面的步骤构建后比较代码与资源（签名会不同）。
+
+## 使用
+
+1. 确认 Shizuku 正在运行。
+2. 打开「别装」，看右上角是 `Shell 在线`，两个组件默认显示 `已启用`。
+3. 要装被拦截的 APK 时：
+   - 点 **应用安装器**，等它变成 `已停用`；
+   - 如果还弹拦截，点 **手机管家** 也停用；
+   - 去安装你要装的东西；
+   - 装完回来，把开关点回 `已启用`（强烈建议）。
+4. 如果手机管家桌面快捷方式没了：点提示里的 **手机管家** → 右上角 `⋮` → `设置` → 底部 `添加手机管家快捷方式`。
+
+> **强烈建议装完就恢复两个开关。** 停用期间系统的安全扫描/风险提示是关闭的，请只安装你信任的 APK。
+
+## 卸载 / 恢复
+
+1. 先把两个开关都点回 **已启用**。
+2. 到系统设置里卸载「别装」。
+
+如果已经卸载了「别装」但组件还在停用，可以用 ADB 恢复：
+
+```sh
+adb shell pm enable --user 0 com.oplus.appdetail
+adb shell pm enable --user 0 com.coloros.phonemanager
+```
+
+卸载「别装」**不会**自动恢复这两个组件的状态；它们的状态由系统保存。
+
+## 排错
+
+| 现象 | 原因 / 处理 |
+|---|---|
+| 右上角「Shell 离线」 | Shizuku 服务没启动，或你的手机还没装 Shizuku。先打开 Shizuku 让它启动服务 |
+| 右上角「Shell 待授权 / 未授权」 | 到 Shizuku 的已授权应用里勾选「别装」，或重新打开 App 触发授权弹窗 |
+| 一直显示「检查中…」 | 看界面下方红色错误；也可以点开关重新触发一次检查 |
+| 点「应用安装器」后还是被拦截 | 把「手机管家」也停用再试（本项目实测是同时停用两个后成功安装） |
+| 停用手机管家后桌面图标没了 | 这是预期现象：它本来是快捷方式。按界面提示重新添加 |
+| 重启后开关还是「已停用」 | 正常。`disable-user` 会保留，直到你点回或恢复出厂/系统更新重置 |
+| 重启后「Shell 离线」 | Shizuku 需要先启动服务（不同版本的 Shizuku 自启能力不同） |
+| 系统更新后按钮显示「未安装」 | 新版系统可能改了包名或移除了组件；不要盲目用其他工具套用 |
+
+## 已知限制
+
+- 只针对 **OPPO / ColorOS 的这两个包名**。其他品牌设备上一般显示「未安装」；一加 / realme 的国际版或不同系统版本是否带同样包名**未验证**。
+- 只在 **OPPO K13 Turbo Pro（PLE110，ColorOS 16，Android 16）** 上实测过；不需要也不支持 root。
+- 需要 Shizuku **正在运行**。如果你重启后 Shizuku 没有自动启动，要先去启动它。
+- 停用 `com.oplus.appdetail` 会让「高风险应用」拦截消失，但它是系统安装流程的一部分：部分 ColorOS 的软件商店/应用详情/安装引导可能随之失效或回退到原生安装器。停用 `com.coloros.phonemanager` 会影响安全扫描、清理、系统优化；桌面快捷方式会消失（见上）。
+- 不建议只停用其中一个后长期不恢复。**本仓库不提供任何“永久去除系统安全”的保证**；系统更新、恢复出厂或 OPPO 后续策略变化都可能恢复组件或让工具失效。
+- 本 App 只改变组件启用状态，不会恢复丢失的桌面快捷方式，也不会删除任何文件。
+- 对非目标包名没有任何能力：即使界面被改，Java 侧的 `toggle(int)` 也只接受索引 0 / 1。
+
+## 兼容性
+
+- **测试机**：OPPO K13 Turbo Pro 5G（PLE110），ColorOS 16，Android 16，Shizuku 13.6.0。
+- **指令要求**：`minSdkVersion 24`、`targetSdkVersion 34`；`pm list packages` / `pm disable-user` / `pm enable` 是 Android 自带命令。
+- **构建**：无 Gradle，只用 JDK 17 + Android Build-Tools 34 + aapt2 + d8 + apksigner（见 `build.ps1`）。
+- 真机实测记录：
+  - 应用安装器：`已启用 → 已停用 → 已启用`（同时 `pm list packages -d` 验证）
+  - 手机管家：`已启用 → 已停用 → 已启用`
+  - 本 App 不申请存储权限，也不读写用户文件
+
+## 常见问题（Q&A）
+
+**Q：需要 root 吗？**
+
+A：不需要。只需要 Shizuku（它通过 ADB 调试或无线调试拿到 shell 权限）。本 App 不请求 root，也不尝试提权。
+
+**Q：会联网、上传数据或扫描我的文件吗？**
+
+A：不会。`AndroidManifest.xml` 只声明 `moe.shizuku.manager.permission.API_V23`，**没有** `INTERNET`、存储、媒体、无障碍权限。界面全部打包在本地；代码里只有上述 4 类 shell 命令（`pm list packages`、`pm list packages -d`、`pm disable-user`、`pm enable`）和一个打开手机管家首页的 Intent。
+
+**Q：为什么不用 Xposed 或改安装器？**
+
+A：那些都能做到，但需要更多权限或改系统文件，风险更高。`disable-user` 是 Android 自带、可逆、无需 root 的操作；只针对两个已知包名的小 App 更不容易误伤。
+
+**Q：“暂时禁用”是多久？会自动恢复吗？**
+
+A：不会自动恢复。`disable-user` 的状态会一直保留（包括重启之后），直到你点回开关、恢复出厂或系统更新重置。所以这里的“暂时”是指**可逆**，不是定时。
+
+**Q：停用「应用安装器」之后，装 APK 会变成什么样？**
+
+A：走系统原生安装器（确认是否为该 APK）。OPPO 的高风险拦截页不再出现。实测同时停用「手机管家」后，原本被 OPPO 拦截的 Shizuku Next 可以正常安装。**只停用应用安装器是否对每个包都够用，未单独验证**。
+
+**Q：手机管家为什么要停用？只停应用安装器不行吗？**
+
+A：某些安装拦截由手机管家参与。我们测试 Shizuku Next 时是**两个同时停用**后成功的；单独只停应用安装器的效果没有在每一种包上验证。你可以自己试，看到安装页仍被拦就来关手机管家。
+
+**Q：为什么停用后手机管家快捷方式不见了？怎么恢复？**
+
+A：桌面上的图标本来就是一个 pinned shortcut，不是系统默认常驻的图标；组件停用后快捷方式可能被移除。恢复组件后不会自动补回：打开手机管家 → 右上角 `⋮` → `设置` → 底部 `添加手机管家快捷方式`。这就是界面底部提示存在的原因——提示里的「手机管家」四个字可以点。
+
+**Q：点击提示里的「手机管家」会做什么？**
+
+A：用一个普通的系统 Intent 打开手机管家首页，不申请额外权限，也不会自动替你点任何按钮。之后的“添加桌面图标”需要你自己点。实测点击后直接进入了手机管家仪表盘。
+
+**Q：会误删/误停其他应用吗？**
+
+A：不会。包名写死在 Java 的 `PACKAGES` 数组里，桥接层只接受 `toggle(0)` 或 `toggle(1)`，越界直接 return；没有任何“输入包名”或“全部选中”的入口。
+
+**Q：为什么图标是 OPPO 的安装器加红叉？**
+
+A：这是为了在桌面上能一眼认出它管的是安装器。图标取自本机的 `com.oplus.appdetail` 并做了二次创作，仅用于识别，不代表 OPPO 官方；OPPO、ColorOS 等商标归其权利人所有。如果你要发布衍生版本，建议换成自己的图标。
+
+**Q：和 Hail / App Freezer 有什么区别？**
+
+A：它们都是很好的通用工具，支持冻结/停用很多应用。但它们需要你自己在长列表里分清哪些能停。这个项目故意只做**两个固定开关**：小、可读、没有误操作空间。想要其他功能就用通用工具；想要一个“别装”的专用开关就用这个。
+
+**Q：为什么不用 Gradle？**
+
+A：这个 App 只有一个 Activity 和一个本地 HTML，没有第三方 Android 依赖（除了 5 个 Shizuku / AndroidX jar），一个 PowerShell 脚本直接调用 aapt2/d8/apksigner 就够，仓库也更小、更透明。想接 Android Studio 也能把 `app/src/main` 当普通源码目录。
+
+**Q：怎么确认我下载的 APK 是这份源码构建的？**
+
+A：Release 页面会附 APK 的 SHA-256；你可以 clone 仓库后按上面的“从源码构建”步骤构建，比较代码/资源。APK 的签名使用维护者私钥（不会发布），因此不能仅凭签名证书一致来证明；哈希一致只能说明你拿到的是同一个发布文件。
+
+**Q：安全吗？**
+
+A：源码和权限都公开可查，没有联网与后台服务。但**从功能上说，它停用的是系统的安装安全拦截和手机管家扫描**，这是有风险的操作；只装你信任的 APK，装完就恢复开关，不要把这份工具长期留在关闭状态。
+
+## 原理速查表
+
+| 需求 | 怎么做 | 为什么 |
+|---|---|---|
+| 判断某个包是否启用 | `pm list packages` + `pm list packages -d` | 系统实际状态，不靠缓存 |
+| 停用 / 恢复 | `pm disable-user --user 0` / `pm enable --user 0` | 可逆，保留数据，不需要 root |
+| 防连点导致反转两次 | 单线程 `ExecutorService` + `toggling` 标记 | 点击排队，状态切换期间锁住 |
+| 执行 shell | Shizuku 的 `newProcess`（反射） | 只借 Shizuku，不请求 root |
+| 恢复手机管家桌面图标 | 提示里的 `手机管家` → `⋮ → 设置 → 添加桌面图标` | 原图标是 pinned shortcut |
+| 无联网保证 | `AndroidManifest.xml` 无 `INTERNET`；本地 WebView | 不依赖任何网络权限或 CDN |
+
+## 许可证
+
+MIT License © 2026 maomao1OvO1。完整文本见 [LICENSE](LICENSE)。
+
+第三方依赖：Shizuku-API 13.1.5（MIT，© 2021 RikkaW，`libs/Shizuku-API-LICENSE.txt`）；AndroidX Annotation 1.3.0（Apache-2.0）。详见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
+
+特别感谢 [Shizuku](https://github.com/RikkaApps/Shizuku) 的作者 RikkaW，以及所有让 Android 在无 root 下也能被好好折腾的开源项目。
