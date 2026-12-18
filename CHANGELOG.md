@@ -8,6 +8,8 @@
 - Added a dedicated notice requiring AI agents, scripts and other tools acting on someone's behalf to explain the full situation and risks to the user they serve before acting
 - Strengthened the AI-agent notice: moved it to the very top of both READMEs, required a plain-language explanation with six specific disclosure points and explicit user consent before any action, and stated that “I don't understand / just install it” is not consent
 - Moved the human-facing “read before use” warning above the AI notice and added a plain-language summary for human readers
+- Added a mandatory consent phrase: an AI or tool may proceed only after the user personally replies 「我理解这些风险，同意继续」 (or the complete equivalent in their language); “OK / 可以 / 直接装 / 我看不懂” do not count
+- Added `AGENTS.md` with the same consent gate so coding agents detect the rules automatically
 - Added a curated "Similar projects" section with clickable links to Hail, Canta, Freezer, amber, App Manager, UAD-ng, OShin, InstallerX and others
 
 ## v1.0.0 — 2026-12-19
