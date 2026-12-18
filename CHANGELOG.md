@@ -5,6 +5,7 @@
 - README hero image: replaced the phone screenshot with the red-cross app icon
 - Expanded the README warnings (Chinese + English), added red GitHub `CAUTION` alerts and a red warning badge
 - Added explicit warnings about not touching `com.android.packageinstaller`, not using it on devices you do not own, not leaving it disabled, and liability
+- Added a dedicated notice requiring AI agents, scripts and other tools acting on someone's behalf to explain the full situation and risks to their owner before acting
 
 ## v1.0.0 — 2026-12-19
 
