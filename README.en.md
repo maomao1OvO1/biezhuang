@@ -334,6 +334,30 @@ Source and permissions are public, and it has no network access or background se
 > [!CAUTION]
 > **But "open to inspection" does not mean "no risk": functionally, it disables the system's install security gatekeeper and Phone Manager scanning.** Install only APKs you trust and restore the switches afterwards; **do not leave this tool switched off long-term, and if you are not willing to accept the risk, do not install or use it.**
 
+### 📣 What people report when installs are blocked (as of 2026-12-19)
+
+> This is a summary of public community reports, tutorials and user feedback — **not our own test results, and not a recommendation to bypass security protections**. Policies differ by brand and OS version and keep changing. Disabling protections carries risk; install only sources you trust.
+
+The short version: **"Turn on airplane mode / cut the network and install" only worked against older cloud lookups and is no longer reliable.** More and more blocks are decided locally by the installer, Phone Manager or the OS security policy, so they still apply offline. Common reports look like this:
+
+| Message / device | What users report | Common replies | Relation to 别装 |
+|---|---|---|---|
+| OPPO / OnePlus ColorOS: 「高风险应用……暂时无法安装」 or 「发现高危病毒」 | Often only a "Cancel" button; airplane mode or cutting the network still gets blocked — could be a deeper Phone Manager block | Older guides still mention airplane mode; others say open Phone Manager → Settings → Security protection and disable "App installation monitoring", or open Virus scan → Risk control centre and release the app from control (this weakens security; restore it afterwards) | **This project only touches ColorOS `com.oplus.appdetail` and `com.coloros.phonemanager`**. In our test both had to be disabled before the blocked Shizuku Next installed; see above |
+| Xiaomi HyperOS 3: 「当前安装环境存在风险，请联网后重试」 | Users say it installed before an update but fails afterwards, even in airplane mode; discussions mention 安全守护 / 增强防护 | Community replies: turn off Enhanced Protection under Security Guard / switch to Standard mode, or search "病毒" in Settings and disable install monitoring / virus scanning (also weakens security) | **Not applicable.** 别装 only recognises the two ColorOS package names above; other brands usually show 「未安装」 |
+| Huawei HarmonyOS 5–7: 「无法联网检测」 or 「请联网后重试」; some versions no longer offer turning off 纯净模式 | Users say disabling Pure Mode plus airplane mode used to work, but now airplane mode itself demands an online check | A Huawei developer-forum reply says the online verification cannot be completed offline and turning off Pure Mode is not a substitute; users mention downloading via another browser, installing on an older Huawei phone and cloning, or filing a ticket — mostly individual reports, not a universal fix | **Not applicable** |
+| Stock Android / Google Play Protect: "App blocked to protect your device" | Often seen with apps from outside Play, especially those requesting accessibility, notification-listener or other sensitive permissions | Common replies: temporarily turn off Play Protect or send the app to Google for scanning; handle Advanced Protection first if enabled; Android 15/16 may also require confirming Restricted Settings from the system App info page after installation | **Not applicable.** 别装 does not touch Play Protect, network or account policies |
+| Unknown-sources permission / parse error / ABI mismatch / targetSdk too low / signature conflict | Many "cannot install" reports are not security blocking at all; they may appear after an OS or package change | Allow "Install unknown apps" for the browser/file manager; use a package matching the ABI, OS version and signature; check that it meets the new OS requirements | **Out of scope.** 别装 only toggles two components; it does not repair packages or signatures |
+
+Public references (external material; not endorsed or guaranteed by this project):
+
+- [Google Play Protect on-device protections](https://developers.google.com/android/play-protect/client-protections) (official; includes offline PHA scanning)
+- [Android 16 CDD: EnhancedConfirmationManager / Restricted Settings](https://source.android.com/docs/compatibility/16/android-16-cdd) (official)
+- [Google Support Community: App blocked to protect your device](https://support.google.com/android/thread/360590017/app-blocked-to-protect-your-device?hl=en)
+- [V2EX: 小米手机 澎湃 OS3 风险应用无法安装了](https://global.v2ex.co/t/1165274)
+- [Huawei Developer Forum: 断网设备安装 apk，点击继续安装没反应，一直提示让联网](https://developer.huawei.com/consumer/cn/forum/topic/0204228094694262369?fid=0101587866109860105)
+- [NGA: 鸿蒙 7 好多软件都装不了](https://ngabbs.com/read.php?tid=47671386)
+- [OPPO high-risk app tutorial](https://m.sklid.cn/news/17.html), [OnePlus Ace 6 third-party install tutorial](https://www.pconline.com.cn/zhizao/article/1480376.html)
+
 ## Similar projects (recommended)
 
 > These are public third-party projects. Click a **project name** to open its GitHub repository. They are not advertisements or affiliates of this project, and they have not been audited or endorsed by it; read their README and licence before using them. List compiled on 2026-12-19.

@@ -334,6 +334,30 @@ A：源码和权限都公开可查，没有联网与后台服务。
 > [!CAUTION]
 > **但「公开可查」不等于「没有风险」：从功能上说，它停用的就是系统的安装安全拦截和手机管家扫描。** 只装你信任的 APK，装完就恢复开关，**不要把这份工具长期留在关闭状态**；**如果不愿承担风险，就不要安装、不要使用**。
 
+### 📣 安装被拦的社区反馈（截至 2026-12-19）
+
+> 以下是公开社区、教程和用户反馈的整理，**不是本项目的实测结论，也不是绕过安全机制的建议**。各品牌、各系统版本的策略不同，且不断变化；关闭安全防护有风险，只应安装你信任的来源。
+
+先说结论：**“开飞行模式 / 断网就能装”只对旧的云端风险查询有效，现在已经不通用。** 越来越多拦截由本地安装器、手机管家或系统安全策略决定，断网也会生效。大家反馈的常见情况大致如下：
+
+| 看到的提示 / 机型 | 用户反馈 | 常见回答 | 和「别装」的关系 |
+|---|---|---|---|
+| OPPO / 一加 ColorOS：「高风险应用……暂时无法安装」「发现高危病毒」 | 页面常常只有“取消”；开飞行模式或断网仍被拦，可能是手机管家深度拦截 | 旧教程仍提飞行模式；另有教程让去手机管家 → 设置 → 安全防护关闭“应用安装监控”，或在病毒查杀 → 风险管控中心解除管控（会降低安全性，装完应恢复） | **本项目只处理 ColorOS 的 `com.oplus.appdetail` 和 `com.coloros.phonemanager`**；实测两个都停用后可装被拦的 Shizuku Next，详见上文 |
+| 小米 HyperOS 3：「当前安装环境存在风险，请联网后重试」 | 有用户说更新前能装、更新后开飞行模式也不行；讨论提到“安全守护 / 增强防护” | 社区回复：关闭安全守护的增强防护切回标准模式，或在设置搜“病毒”关闭安装监控 / 病毒扫描（同样会降低安全性） | **不适用**。别装只认上面两个 ColorOS 包名；其他品牌通常显示「未安装」 |
+| 华为鸿蒙 5～7：「无法联网检测」「请联网后重试」，部分版本找不到关闭“纯净模式” | 用户说以前关纯净模式 + 飞行模式能装，现在开飞行模式反而提示必须联网检测 | 华为开发者论坛答复：离线无法完成联网校验，关纯净模式也替代不了；网友提到第三方浏览器重下、旧华为设备先装再克隆、提工单等，多为个案，不是通法 | **不适用** |
+| 原生 Android / Google Play Protect：「App blocked to protect your device」 | 常见于非 Play 商店来源，尤其是申请无障碍、通知监听等敏感权限的应用 | 常见答法：临时关闭 Play Protect 或发送给 Google 扫描；启用 Advanced Protection 时先处理它；Android 15/16 还可能在安装后出现 Restricted Settings，需要到系统「应用信息」里确认敏感权限 | **不适用**。别装不碰 Play Protect、网络或账号策略 |
+| 未知来源权限 / 解析包出错 / ABI 不匹配 / targetSdk 过低 / 签名冲突 | 很多“装不了”其实不是安全风控；换系统或换版本后才出现 | 给对应浏览器或文件管理器开“安装未知应用”；换匹配 ABI、系统版本和签名的包；确认应用满足新系统要求 | **不在处理范围**。别装只切两个组件，不修包、不改签名 |
+
+参考来源（外部公开资料，非本项目担保）：
+
+- [Google Play Protect on-device protections](https://developers.google.com/android/play-protect/client-protections)（官方文档：含离线 PHA 扫描）
+- [Android 16 CDD：EnhancedConfirmationManager / Restricted Settings](https://source.android.com/docs/compatibility/16/android-16-cdd)（官方文档）
+- [Google 支持社区：App blocked to protect your device](https://support.google.com/android/thread/360590017/app-blocked-to-protect-your-device?hl=en)
+- [V2EX：小米手机 澎湃 OS3 风险应用无法安装了](https://global.v2ex.co/t/1165274)
+- [华为开发者论坛：断网设备安装 apk，点击继续安装没反应，一直提示让联网](https://developer.huawei.com/consumer/cn/forum/topic/0204228094694262369?fid=0101587866109860105)
+- [NGA：鸿蒙 7 好多软件都装不了](https://ngabbs.com/read.php?tid=47671386)
+- [OPPO 高危应用无法安装教程](https://m.sklid.cn/news/17.html)、[一加 Ace 6 安装外来软件教程](https://www.pconline.com.cn/zhizao/article/1480376.html)
+
 ## 类似项目推荐
 
 > 下面都是公开的第三方项目，点击**项目名**可直接跳到它们的 GitHub 仓库。它们不是本项目的广告或附属品，也未经过本项目审计或担保；使用前请阅读各自的 README 和许可证。收录日期：2026-12-19。
