@@ -1,18 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  应用清单：包名与版本、权限、Activity 和 Shizuku Provider。
+  由 build.ps1 的 aapt2 link 读取，也是安装器识别包名（com.maomao.biezhuang）的依据，不要随意改包名。
+  清单里只申请 Shizuku 的权限，没有 INTERNET、存储、媒体权限。
+-->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.maomao.biezhuang"
     android:versionCode="1"
     android:versionName="1.0">
 
+    <!-- minSdk 24（Android 7.0）是 Shizuku 与 WebView API 的最低要求；这里的值与 build.ps1 传给 aapt2 link 的 min-sdk-version、target-sdk-version 参数对应 -->
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
 
     <!-- 跟用 Shizuku；不申请联网、存储、媒体等权限 -->
     <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
 
+    <!-- Android 11 起的包可见性限制：声明要查询 Shizuku 管理器，才能检测到它是否安装 -->
     <queries>
         <package android:name="moe.shizuku.privileged.api" />
     </queries>
 
+    <!-- 声明支持各种屏幕尺寸与密度；界面由 WebView 自适应 -->
     <supports-screens
         android:smallScreens="true"
         android:normalScreens="true"
@@ -20,6 +28,11 @@
         android:xlargeScreens="true"
         android:anyDensity="true" />
 
+    <!--
+      allowBackup=false：应用不保存用户数据，关闭系统自动备份；
+      hardwareAccelerated：WebView 需要硬件加速；
+      usesCleartextTraffic=false：禁止明文 HTTP，配合没有 INTERNET 权限做双保险。
+    -->
     <application
         android:allowBackup="false"
         android:hardwareAccelerated="true"
@@ -29,10 +42,16 @@
         android:theme="@style/AppTheme"
         android:usesCleartextTraffic="false">
 
+        <!-- Shizuku 客户端标记：声明支持 V3 版管理器接口，由 Shizuku 库读取，不要删除 -->
         <meta-data
             android:name="moe.shizuku.client.V3_SUPPORT"
             android:value="true" />
 
+        <!--
+          唯一界面。exported=true 是为了桌面启动器能启动它；
+          configChanges 让旋转、字体、密度等变化不重建 Activity，避免打断进行中的切换；
+          固定竖屏，adjustResize 让软键盘弹出时压缩界面（当前页面没有输入框）。
+        -->
         <activity
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|density|smallestScreenSize"
@@ -47,6 +66,10 @@
             </intent-filter>
         </activity>
 
+        <!--
+          ShizukuProvider 负责连接 Shizuku 服务并回传 binder；authorities 按 Shizuku 约定写成「包名.shizuku」；
+          exported=true 与 android.permission.INTERACT_ACROSS_USERS_FULL 是 Shizuku-API 的要求。
+        -->
         <provider
             android:name="rikka.shizuku.ShizukuProvider"
             android:authorities="com.maomao.biezhuang.shizuku"

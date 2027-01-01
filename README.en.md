@@ -417,6 +417,12 @@ Third-party components: Shizuku-API 13.1.5 (MIT, © 2021 RikkaW, `libs/Shizuku-A
 
 Special thanks to RikkaW for [Shizuku](https://github.com/RikkaApps/Shizuku).
 
+## Maintenance conventions and code comments
+
+- Anyone, human or AI, changing code in this repository must add or update beginner-friendly Chinese comments at the same time: file headers, functions and methods, key branches, HTML `<!-- 区块：… -->` markers and CSS `/* 区块：… */` blocks. A code change without matching comments is incomplete.
+- Comments are written for all readers in a neutral voice: no first-person or second-person address, no private names, device details or local paths. Outdated comments are rewritten or removed in place, never stacked with dated notes. Third-party jars under `libs/`, the icons and `LICENSE` are not modified.
+- Rules, source scope and verification steps are in [AGENTS.md](AGENTS.md). The first section of that file is the maintenance convention; the section starting at “AI agent instructions — mandatory consent gate” is the mandatory risk notice and consent gate for AI agents and automation tools. Both apply.
+
 ---
 
 > [!CAUTION]

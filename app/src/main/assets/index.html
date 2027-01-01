@@ -1,4 +1,13 @@
 <!DOCTYPE html>
+<!--
+  别装 App 的界面：APK 内置 assets/index.html，由 MainActivity 里的 WebView 加载。
+  原生桥是 window.NativeBridge（getState / toggle / requestRefreshNow / askPermission / openPhoneManager）。
+  页面不联网：没有 CDN、字体、图片，样式与脚本全部在这一个文件里。
+  主流程：每 300ms 向原生要一次状态快照 → render() 更新右上角 Shell 状态与两张卡片；
+  点击卡片按当前 shell 状态决定提示、申请授权或调用 toggle。
+  位掩码规则：第 0 位 = 应用安装器（com.oplus.appdetail），第 1 位 = 手机管家（com.coloros.phonemanager）。
+  修改这里要同步 MainActivity 的 Bridge 字段名与 PACKAGES 顺序；只改样式和布局不需要动 Java。
+-->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -7,6 +16,7 @@
 <meta name="format-detection" content="telephone=no">
 <title>别装</title>
 <style>
+/* 区块：主题变量与全局重置。背景色、主色与 MainActivity.BG、res/values/colors.xml 保持一致 */
 :root{
   --bg:#F2F6F4;
   --card:#FFFFFF;
@@ -37,6 +47,7 @@ body{
 }
 button{ font-family:inherit; color:inherit; background:none; border:0; outline:0; cursor:pointer; }
 
+/* 区块：页面骨架。顶部栏 + 主区域 + 底部说明，整体占满一屏、不滚动 */
 #app{
   height:100%;
   display:flex;
@@ -44,6 +55,7 @@ button{ font-family:inherit; color:inherit; background:none; border:0; outline:0
   padding:18px 24px 22px;
 }
 
+/* 区块：顶部栏（标题 + Shell 状态徽标） */
 header{
   flex:0 0 auto;
   display:flex;
@@ -73,12 +85,14 @@ header{
   transition:background .2s, color .2s;
 }
 .shell .dot{ width:10px; height:10px; border-radius:50%; background:currentColor; flex:0 0 auto; }
+/* 四个状态类名必须与 Java 里 shellState() 返回的 online / waiting / denied / offline 对应 */
 .shell.online{ background:var(--primary-l); color:var(--primary-d); }
 .shell.online .dot{ box-shadow:0 0 0 3px rgba(15,138,106,.16); }
 .shell.waiting{ background:var(--warn-l); color:var(--warn); }
 .shell.denied{ background:#FCEAE9; color:#B13A32; }
 .shell.offline{ background:var(--off-l); color:var(--off); }
 
+/* 区块：主区域（提示标题、卡片列表、底部提示与恢复入口），内容垂直居中 */
 main{
   width:100%;
   min-width:0;
@@ -105,6 +119,7 @@ main{
   flex-direction:column;
   gap:14px;
 }
+/* 区块：卡片与开关按钮。.off 表示组件已停用，.missing 表示系统里没有这个包，:disabled 表示正在切换 */
 .card{
   width:100%;
   min-height:118px;
@@ -176,6 +191,7 @@ main{
   background:var(--primary);
   transition:background .18s ease;
 }
+/* 滑块 36px 宽、上下留 5px 居中；启用时 left = 轨道宽 78 - 滑块宽 36 - 右边距 5 = 37px，停用时改到 5px */
 .switch .knob{
   position:absolute;
   top:5px;
@@ -192,6 +208,7 @@ main{
 .card.missing .switch{ background:#DDE5E2; }
 .card.missing .switch .knob{ left:5px; }
 
+/* 区块：状态提示行与错误文本 */
 .tip{
   width:100%;
   max-width:460px;
@@ -204,6 +221,7 @@ main{
 }
 .tip.err{ color:#B13A32; }
 
+/* 区块：手机管家桌面图标恢复提示，链接由脚本调用 NativeBridge.openPhoneManager() 打开 */
 .recovery-hint{
   width:100%;
   max-width:460px;
@@ -228,6 +246,7 @@ main{
 }
 .recovery-hint .pm-link:active{ background:var(--primary-l); }
 
+/* 区块：底部说明 */
 footer{
   flex:0 0 auto;
   padding:6px 0 2px;
@@ -239,6 +258,7 @@ footer{
 }
 footer b{ color:#617B72; font-weight:700; }
 
+/* 区块：全局 Toast（轻提示）。默认透明且不可见，加上 .show 才淡入，避免占位影响布局 */
 .toast{
   position:fixed;
   left:50%;
@@ -264,6 +284,7 @@ footer b{ color:#617B72; font-weight:700; }
 </head>
 <body>
 <div id="app">
+  <!-- 区块：顶部栏（标题 + Shell 状态徽标，内容由 render() 更新） -->
   <header>
     <div class="brand">别装</div>
     <div id="shell" class="shell offline" aria-live="polite">
@@ -271,10 +292,12 @@ footer b{ color:#617B72; font-weight:700; }
     </div>
   </header>
 
+  <!-- 区块：主区域（提示标题、两张组件卡片、状态/错误提示、手机管家恢复入口） -->
   <main>
     <div class="hint">点一下停用，再点一下恢复</div>
 
     <div class="cards">
+      <!-- 卡片 0：应用安装器；data-idx 和数组下标一一对应，CSS/JS 都按这个顺序处理 -->
       <button id="card0" class="card" type="button" data-idx="0" role="switch" aria-checked="true">
         <div class="left">
           <div class="name">应用安装器</div>
@@ -287,6 +310,7 @@ footer b{ color:#617B72; font-weight:700; }
         </div>
       </button>
 
+      <!-- 卡片 1：手机管家 -->
       <button id="card1" class="card" type="button" data-idx="1" role="switch" aria-checked="true">
         <div class="left">
           <div class="name">手机管家</div>
@@ -301,22 +325,32 @@ footer b{ color:#617B72; font-weight:700; }
     </div>
 
     <div id="tip" class="tip"></div>
+    <!-- 恢复提示：手机管家被停用后桌面快捷方式不会自己回来，点这里的「手机管家」直接打开手机管家首页，再按提示手动添加 -->
     <div class="recovery-hint">图标没了？点 <span id="pmLink" class="pm-link" role="button" tabindex="0" aria-label="打开手机管家">手机管家</span><br>→ 右上角 ⋮ → 设置 → 添加桌面图标</div>
   </main>
 
+  <!-- 区块：底部说明 -->
   <footer>只控制这两个组件<br>其他东西不会动</footer>
 </div>
 
+<!-- 区块：全局 Toast 容器；role=status + aria-live 让读屏软件在文字变化时朗读 -->
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+<!--
+  区块：界面脚本（立即执行函数，变量都包在闭包里，不污染全局）。
+  数据单向流动：tick() 定时读 NativeBridge.getState() 的快照 → 存进 state → render() 画界面。
+  用户操作单向流动：点击卡片 → 按 state.shell 判断 → NativeBridge.toggle(idx) 等原生方法。
+-->
 <script>
 (function(){
   'use strict';
 
+  // 界面本地状态，字段与 Bridge.getState() 返回的 JSON 一致；installed/disabled 是位掩码，第 i 位对应第 i 个包。
   var state = {
     shell:'offline', busy:false, ready:false,
     installed:0, disabled:0, error:''
   };
+  // 两张卡片的显示名，顺序必须与 Java 里的 PACKAGES 数组一致。
   var names = ['应用安装器', '手机管家'];
   var cards = [$('card0'), $('card1')];
   var stateEls = [$('state0'), $('state1')];
@@ -328,7 +362,13 @@ footer b{ color:#617B72; font-weight:700; }
   var toastTimer = null;
   var prevDisabled = null;
 
+  /** 按 id 取元素的简写，只在本文件用；取不到时返回 null，由调用方自行处理。 */
   function $(id){ return document.getElementById(id); }
+  /**
+   * 在屏幕下方显示一条轻提示，2 秒后自动淡出。
+   * 参数 text：要显示的纯文本（用 textContent 写入，不解析 HTML）。
+   * 副作用：修改 #toast 的文本、class 和计时器；连续调用会把倒计时重新从 2 秒算起。
+   */
   function toast(text){
     toastEl.textContent = text;
     toastEl.classList.add('show');
@@ -336,6 +376,12 @@ footer b{ color:#617B72; font-weight:700; }
     toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 2000);
   }
 
+  /**
+   * 把当前 state 画到界面上：右上角 Shell 徽标、两张卡片的样式/禁用态/状态文字/aria-checked，以及提示行。
+   * 没有参数和返回值，只读 state、只写 DOM。
+   * 位掩码第 i 位表示 PACKAGES[i] 是否已安装（installed）或被停用（disabled）；未安装的卡片也按关闭态显示。
+   * aria-checked 表示组件是否处于启用状态（开），供读屏软件读出开关状态。
+   */
   function render(){
     var s = state.shell || 'offline';
     shellBox.className = 'shell ' + s;
@@ -349,9 +395,11 @@ footer b{ color:#617B72; font-weight:700; }
       var installed = !!(state.installed & bit);
       var disabled = !!(state.disabled & bit);
       var card = cards[i];
+      // 还没读到过状态（ready=false）时两个状态类都不加，卡片保持中性外观，避免把未知状态画成已启用。
       card.className = 'card'
         + (state.ready && disabled ? ' off' : '')
         + (state.ready && !installed ? ' missing' : '');
+      // 切换进行中把两张卡片都禁用，原生侧的 toggling 还会再拦一次，双保险。
       card.disabled = !!state.busy;
       card.setAttribute('aria-checked', (installed && !disabled) ? 'true' : 'false');
       if (!state.ready) stateEls[i].textContent = '检查中…';
@@ -374,6 +422,11 @@ footer b{ color:#617B72; font-weight:700; }
     }
   }
 
+  /**
+   * 定时轮询：向原生要状态快照并渲染；状态已知且不忙时比较相邻两次快照的 disabled 掩码，发生变化就弹 Toast。
+   * 没有参数和返回值。getState() 抛错或返回的不是合法 JSON 时直接跳过这一轮，保留上一次画面。
+   * prevDisabled 只在 ready 且不忙时更新，否则切换途中的中间状态会被误判成一次变化；第一次拿到状态时只记录不弹提示。
+   */
   function tick(){
     var raw;
     try { raw = NativeBridge.getState(); } catch(e){ return; }
@@ -393,21 +446,26 @@ footer b{ color:#617B72; font-weight:700; }
     }
   }
 
+  // 区块：卡片点击处理。每张卡片一个闭包，idx 固定为 0 或 1，不会受循环变量影响。
   for (var i=0; i<cards.length; i++) {
     (function(idx){
       cards[idx].addEventListener('click', function(){
         if (state.busy) return;
+        // Shell 离线：应用没有权限执行，提示先启动 Shizuku；不调用原生 toggle。
         if (state.shell === 'offline') {
           toast('Shell 不在线，先启动 Shizuku');
           return;
         }
+        // 待授权或被拒绝：让原生去申请权限；授权成功后原生会强制刷新状态，其余情况靠轮询更新。
         if (state.shell === 'waiting' || state.shell === 'denied') {
           NativeBridge.askPermission();
           toast('请允许「别装」使用 Shell');
           return;
         }
         if (state.shell !== 'online') return;
+        // 在线但还没读到过状态：先强制刷新一次，等下一轮 tick 拿到 installed 掩码再允许操作。
         if (!state.ready) { NativeBridge.requestRefreshNow(); return; }
+        // 系统里没有这个包：只提示，不发起命令（原生侧也会再检查一遍）。
         if (!(state.installed & (1 << idx))) {
           toast(names[idx] + ' 不在这台手机上');
           return;
@@ -417,6 +475,10 @@ footer b{ color:#617B72; font-weight:700; }
     })(i);
   }
 
+  /**
+   * 手机管家恢复入口的点击处理：先确认状态已知、组件已安装且处于启用状态，再调用原生打开手机管家。
+   * 已停用时打开会失败，所以先提示把上面的开关恢复。preventDefault/stopPropagation 防止事件继续冒泡。
+   */
   pmLink.addEventListener('click', function(e){
     e.preventDefault();
     e.stopPropagation();
@@ -426,6 +488,8 @@ footer b{ color:#617B72; font-weight:700; }
     NativeBridge.openPhoneManager();
   });
 
+  // 300ms 只是界面刷新节奏，只读原生内存里的快照；真正执行 shell 的刷新由 Java 侧限制为最多 2 秒一次。
+  // 启动后立刻先跑一次，避免等第一个 300ms。
   setInterval(tick, 300);
   tick();
 })();
