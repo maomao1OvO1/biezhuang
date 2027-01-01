@@ -46,7 +46,7 @@
 
 关键词：别装 APK / OPPO 高风险应用 / ColorOS 禁止安装 / 应用安装器 / 手机管家 / 双开关 / Shizuku / Android debloat / disable OPPO appdetail。
 
-![platform](https://img.shields.io/badge/platform-Android%206.0%2B%20%2F%20ColorOS%2016-lightgrey)
+![platform](https://img.shields.io/badge/platform-Android%207.0%2B%20%2F%20ColorOS%2016-lightgrey)
 ![tested](https://img.shields.io/badge/tested-OPPO%20K13%20Turbo%20Pro-0F8A6A)
 ![needs](https://img.shields.io/badge/needs-Shizuku-1f6feb)
 ![license](https://img.shields.io/badge/license-MIT-green)
@@ -192,14 +192,14 @@ adb shell pm enable --user 0 com.oplus.appdetail
 
 ### 从源码构建
 
-环境：Windows + Windows PowerShell 5.1+、JDK 17、Android SDK Build-Tools 34 与 `platforms/android-34` 的 `android.jar`。不依赖 Gradle；`libs/` 里已经带了 Shizuku API 13.1.5 及其四个伴生 jar。
+环境：Windows + Windows PowerShell 5.1+、JDK 17、Android SDK Build-Tools 34 与 `platforms/android-34` 的 `android.jar`。`build.ps1` 固定按工具链目录下的 `sdk\build-tools\android-14`（aapt2、d8、zipalign、apksigner）、`sdk\platforms\android-34` 和 `jdk\jdk-17.0.2` 查找；如果本机的 Build-Tools 目录名不同（例如标准 SDK 的 `34.0.0`），需要先把脚本顶部的路径改成实际目录。不依赖 Gradle；`libs/` 已经带了 Shizuku API 13.1.5 的 4 个 jar（api、provider、aidl、shared）和 AndroidX Annotation 1.3.0。
 
 ```powershell
-# 指向你自己的 Android 工具链目录（下面结构：sdk/、jdk/）
+# 指向 Android 工具链目录（脚本读取 sdk\build-tools\android-14、sdk\platforms\android-34、jdk\jdk-17.0.2）
 $env:ANDROID_TOOLCHAIN   = 'D:\android-toolchain'
 $env:JAVA_HOME           = 'D:\android-toolchain\jdk\jdk-17.0.2'   # 可选；默认用工具链里 jdk\jdk-17.0.2
-$env:BIEZHUANG_KEYSTORE  = 'D:\keys\my-release.keystore'
-$env:BIEZHUANG_KEY_ALIAS = 'myalias'
+$env:BIEZHUANG_KEYSTORE  = 'D:\keys\my-release.keystore'           # 可选；默认 keystore\biezhuang.keystore
+$env:BIEZHUANG_KEY_ALIAS = 'myalias'                               # 可选；默认 biezhuang
 $env:BIEZHUANG_STOREPASS = '你的库密码'
 $env:BIEZHUANG_KEYPASS   = '你的密钥密码'   # 可省略，默认同 STOREPASS
 powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
@@ -267,7 +267,7 @@ adb shell pm enable --user 0 com.coloros.phonemanager
 
 - **测试机**：OPPO K13 Turbo Pro 5G（PLE110），ColorOS 16，Android 16，Shizuku 13.6.0。
 - **指令要求**：`minSdkVersion 24`、`targetSdkVersion 34`；`pm list packages` / `pm disable-user` / `pm enable` 是 Android 自带命令。
-- **构建**：无 Gradle，只用 JDK 17 + Android Build-Tools 34 + aapt2 + d8 + apksigner（见 `build.ps1`）。
+- **构建**：无 Gradle，使用 JDK 17 与 Android Build-Tools 34 的 aapt2、d8、zipalign、apksigner；工具链目录结构见上文「从源码构建」。
 - 真机实测记录：
   - 应用安装器：`已启用 → 已停用 → 已启用`（同时 `pm list packages -d` 验证）
   - 手机管家：`已启用 → 已停用 → 已启用`
@@ -279,7 +279,7 @@ adb shell pm enable --user 0 com.coloros.phonemanager
 
 A：不需要。只需要 Shizuku（它通过 ADB 调试或无线调试拿到 shell 权限）。本 App 不请求 root，也不尝试提权。
 
-**Q：会联网、上传数据或扫描我的文件吗？**
+**Q：会联网、上传数据或扫描用户文件吗？**
 
 A：不会。`AndroidManifest.xml` 只声明 `moe.shizuku.manager.permission.API_V23`，**没有** `INTERNET`、存储、媒体、无障碍权限。界面全部打包在本地；代码里只有上述 4 类 shell 命令（`pm list packages`、`pm list packages -d`、`pm disable-user`、`pm enable`）和一个打开手机管家首页的 Intent。
 
@@ -297,7 +297,7 @@ A：走系统原生安装器（确认是否为该 APK）。OPPO 的高风险拦�
 
 **Q：手机管家为什么要停用？只停应用安装器不行吗？**
 
-A：某些安装拦截由手机管家参与。我们测试 Shizuku Next 时是**两个同时停用**后成功的；单独只停应用安装器的效果没有在每一种包上验证。你可以自己试，看到安装页仍被拦就来关手机管家。
+A：某些安装拦截由手机管家参与。本项目的实测是**两个同时停用**后成功安装 Shizuku Next；单独只停应用安装器的效果没有在每一种包上验证。可以先只停应用安装器，看到安装页仍被拦时再停用手机管家。
 
 **Q：为什么停用后手机管家快捷方式不见了？怎么恢复？**
 
@@ -313,7 +313,7 @@ A：不会。包名写死在 Java 的 `PACKAGES` 数组里，桥接层只接受 
 
 **Q：为什么图标是 OPPO 的安装器加红叉？**
 
-A：这是为了在桌面上能一眼认出它管的是安装器。图标取自本机的 `com.oplus.appdetail` 并做了二次创作，仅用于识别，不代表 OPPO 官方；OPPO、ColorOS 等商标归其权利人所有。如果你要发布衍生版本，建议换成自己的图标。
+A：这是为了在桌面上能一眼认出它管的是安装器。图标取自测试机上的 `com.oplus.appdetail` 并做了二次创作，仅用于识别，不代表 OPPO 官方；OPPO、ColorOS 等商标归其权利人所有。如果要发布衍生版本，建议换成自己的图标。
 
 **Q：和 Hail / App Freezer 有什么区别？**
 
@@ -323,9 +323,9 @@ A：它们都是很好的通用工具，支持冻结/停用很多应用。但它
 
 A：这个 App 只有一个 Activity 和一个本地 HTML，没有第三方 Android 依赖（除了 5 个 Shizuku / AndroidX jar），一个 PowerShell 脚本直接调用 aapt2/d8/apksigner 就够，仓库也更小、更透明。想接 Android Studio 也能把 `app/src/main` 当普通源码目录。
 
-**Q：怎么确认我下载的 APK 是这份源码构建的？**
+**Q：怎么确认下载的 APK 是这份源码构建的？**
 
-A：Release 页面会附 APK 的 SHA-256；你可以 clone 仓库后按上面的“从源码构建”步骤构建，比较代码/资源。APK 的签名使用维护者私钥（不会发布），因此不能仅凭签名证书一致来证明；哈希一致只能说明你拿到的是同一个发布文件。
+A：Release 页面会附 APK 的 SHA-256；可以 clone 仓库后按上面的“从源码构建”步骤构建，比较代码/资源。APK 的签名使用维护者私钥（不会发布），因此不能仅凭签名证书一致来证明；哈希一致只能说明拿到的是同一个发布文件。
 
 **Q：安全吗？**
 
@@ -402,9 +402,9 @@ A：源码和权限都公开可查，没有联网与后台服务。
 ## 图标、商标与免责声明
 
 - **非官方项目**：本项目是独立的第三方开源项目，与 OPPO、ColorOS、一加、realme、Google 或 RikkaApps / Shizuku 没有任何隶属、合作、赞助或背书关系。文中提及的名称、图标仅用于说明与识别。
-- **图标来源（第三方素材）**：`docs/icon.png` 与应用启动图标（`app/src/main/res/mipmap-*/ic_launcher*.png`）是取自我个人测试机上 `com.oplus.appdetail` 自带的应用图标、再叠加红叉的二次修改版本。原始图标及相关美术作品、Android 机器人形象的著作权、商标权等均归各自权利人所有。**本项目作者不主张对原始图标拥有任何权利，也不代表已获得权利人的授权。**
+- **图标来源（第三方素材）**：`docs/icon.png` 与应用启动图标（`app/src/main/res/mipmap-*/ic_launcher*.png`）是取自测试机上 `com.oplus.appdetail` 自带的应用图标、再叠加红叉的二次修改版本。原始图标及相关美术作品、Android 机器人形象的著作权、商标权等均归各自权利人所有。**本项目作者不主张对原始图标拥有任何权利，也不代表已获得权利人的授权。**
 - **MIT 许可的范围**：本仓库的 MIT License 只适用于本项目的原创源代码、文档与原创素材，**不包含上述第三方图标 / 标识**。任何人 fork、再发布或商业使用本项目时，请自行评估并承担相应的知识产权风险；最稳妥的做法是**换成自己原创的图标**，不要沿用本仓库的第三方图标。
-- **使用目的与纠错**：该图标仅用于让用户一眼识别本工具所控制的组件（非官方、非商业性、不暗示背书）。如果任何权利人认为本仓库的图标、名称或引用方式不妥，请通过 GitHub Issue 联系；我们会尊重权利人的意愿，及时更换图标、调整名称或移除相关素材，不寻求争议。
+- **使用目的与纠错**：该图标仅用于让用户一眼识别本工具所控制的组件（非官方、非商业性、不暗示背书）。如果任何权利人认为本仓库的图标、名称或引用方式不妥，请通过 GitHub Issue 联系；本项目会尊重权利人的意愿，及时更换图标、调整名称或移除相关素材，不寻求争议。
 - **不构成许可或法律意见**：以上说明不构成对任何第三方知识产权的授权、许可或法律意见。对本项目（包括图标）的使用风险由使用者自行判断和承担。若你不确定所在法域是否允许相关使用，请勿再分发，或先取得权利人许可。
 
 ## 许可证

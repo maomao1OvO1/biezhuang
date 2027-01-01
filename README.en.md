@@ -46,7 +46,7 @@ Two switches for two ColorOS components: **应用安装器 / Secure app installa
 
 Keywords: OPPO high-risk app block, ColorOS install blocked, disable OPPO appdetail, disable ColorOS phone manager, Shizuku, Android utility, debloat, two switches.
 
-![platform](https://img.shields.io/badge/platform-Android%206.0%2B%20%2F%20ColorOS%2016-lightgrey)
+![platform](https://img.shields.io/badge/platform-Android%207.0%2B%20%2F%20ColorOS%2016-lightgrey)
 ![tested](https://img.shields.io/badge/tested-OPPO%20K13%20Turbo%20Pro-0F8A6A)
 ![needs](https://img.shields.io/badge/needs-Shizuku-1f6feb)
 ![license](https://img.shields.io/badge/license-MIT-green)
@@ -192,14 +192,14 @@ After it is installed, the two switches in the app replace those ADB commands.
 
 ### Build from source
 
-Requirements: Windows with Windows PowerShell 5.1+, JDK 17, Android SDK Build-Tools 34 and the `android.jar` from `platforms/android-34`. No Gradle; `libs/` already contains Shizuku API 13.1.5 and its four companion jars plus AndroidX Annotation.
+Requirements: Windows with Windows PowerShell 5.1+, JDK 17, Android SDK Build-Tools 34 and the `android.jar` from `platforms/android-34`. `build.ps1` looks for tools in fixed subdirectories of the toolchain root: `sdk\build-tools\android-14` (aapt2, d8, zipalign, apksigner), `sdk\platforms\android-34` and `jdk\jdk-17.0.2`; if the local Build-Tools folder has a different name (for example `34.0.0` in a standard SDK install), change the paths at the top of the script first. No Gradle; `libs/` already contains the four Shizuku API 13.1.5 jars (api, provider, aidl, shared) plus AndroidX Annotation 1.3.0.
 
 ```powershell
-# Point this at your own Android toolchain (layout: sdk\, jdk\)
+# Point this at the Android toolchain (the script reads sdk\build-tools\android-14, sdk\platforms\android-34 and jdk\jdk-17.0.2)
 $env:ANDROID_TOOLCHAIN   = 'D:\android-toolchain'
 $env:JAVA_HOME           = 'D:\android-toolchain\jdk\jdk-17.0.2'   # optional; defaults to <toolchain>\jdk\jdk-17.0.2
-$env:BIEZHUANG_KEYSTORE  = 'D:\keys\my-release.keystore'
-$env:BIEZHUANG_KEY_ALIAS = 'myalias'
+$env:BIEZHUANG_KEYSTORE  = 'D:\keys\my-release.keystore'           # optional; defaults to keystore\biezhuang.keystore
+$env:BIEZHUANG_KEY_ALIAS = 'myalias'                               # optional; defaults to biezhuang
 $env:BIEZHUANG_STOREPASS = 'your-store-password'
 $env:BIEZHUANG_KEYPASS   = 'your-key-password'   # optional; defaults to STOREPASS
 powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
@@ -243,7 +243,7 @@ adb shell pm enable --user 0 com.coloros.phonemanager
 | Top-right says 「Shell 离线」 | Shizuku service is not running, or Shizuku is not installed. Open Shizuku first |
 | Top-right says 「Shell 待授权 / 未授权」 | Enable 「别装」 in Shizuku's authorised apps, or reopen the app to trigger the permission dialog |
 | Stuck on 「检查中…」 | Check the red error text below the cards; tap a switch to request another refresh |
-| Still blocked after disabling 应用安装器 | Also disable 手机管家. Our successful Shizuku Next install used both disabled |
+| Still blocked after disabling 应用安装器 | Also disable 手机管家. The successful Shizuku Next install in this project's testing used both disabled |
 | Phone Manager icon disappeared | Expected: it was a pinned shortcut. Re-add it using the hint |
 | Still 「已停用」 after a reboot | Normal. `disable-user` persists until you tap it back, reset the phone, or an update resets it |
 | 「Shell 离线」 after a reboot | Shizuku needs to be started again; auto-start differs between Shizuku versions |
@@ -267,7 +267,7 @@ adb shell pm enable --user 0 com.coloros.phonemanager
 
 - **Test device**: OPPO K13 Turbo Pro 5G (PLE110), ColorOS 16, Android 16, Shizuku 13.6.0.
 - **Build targets**: `minSdkVersion 24`, `targetSdkVersion 34`; the commands `pm list packages`, `pm disable-user` and `pm enable` ship with Android.
-- **Toolchain**: no Gradle; JDK 17 + Android Build-Tools 34 (`aapt2`, `d8`, `apksigner`) via `build.ps1`.
+- **Toolchain**: no Gradle; JDK 17 and Android Build-Tools 34 (`aapt2`, `d8`, `zipalign`, `apksigner`) driven by `build.ps1`; the fixed directory layout is described under “Build from source”.
 - Measured on the test device:
   - 应用安装器: `enabled → disabled → enabled` (also verified with `pm list packages -d`)
   - 手机管家: `enabled → disabled → enabled`
@@ -279,7 +279,7 @@ adb shell pm enable --user 0 com.coloros.phonemanager
 
 No. Only Shizuku, which obtains a shell identity through ADB or wireless debugging. The app never asks for or attempts root.
 
-**Does it use the network or scan my files?**
+**Does it use the network or scan user files?**
 
 No. `AndroidManifest.xml` declares only `moe.shizuku.manager.permission.API_V23` — no `INTERNET`, storage, media or accessibility permissions. The UI is bundled in the APK. The only code paths are the four kinds of shell commands above and one Intent that opens Phone Manager's home.
 
@@ -293,11 +293,11 @@ No. `disable-user` persists across reboots until you tap it back, factory-reset 
 
 **What happens to APK installs after disabling 应用安装器?**
 
-You get the stock Android installer instead of OPPO's high-risk block page. In our test, with both components disabled, Shizuku Next (previously blocked by OPPO) installed normally. Whether disabling only 应用安装器 is enough for every package was not separately verified.
+You get the stock Android installer instead of OPPO's high-risk block page. In this project's test, with both components disabled, Shizuku Next (previously blocked by OPPO) installed normally. Whether disabling only 应用安装器 is enough for every package was not separately verified.
 
 **Why also disable 手机管家?**
 
-Some installation blocking is handled by Phone Manager. When we tested Shizuku Next, both were disabled; the effect of disabling only 应用安装器 was not verified for every package. Try one first and disable the second only if the block remains.
+Some installation blocking is handled by Phone Manager. In this project's test with Shizuku Next, both were disabled; the effect of disabling only 应用安装器 was not verified for every package. Try one first and disable the second only if the block remains.
 
 **Why did Phone Manager's home icon disappear?**
 
@@ -305,7 +305,7 @@ The icon is a pinned shortcut, not a fixed launcher item. Disabling the componen
 
 **What does tapping 手机管家 in the hint do?**
 
-It opens Phone Manager's home with an ordinary system Intent. No extra permission is requested, and it does not tap anything for you; adding the icon is still your choice. In our test it opened the Phone Manager dashboard.
+It opens Phone Manager's home with an ordinary system Intent. No extra permission is requested, and it does not tap anything for you; adding the icon is still your choice. In this project's test it opened the Phone Manager dashboard.
 
 **Can it disable or delete something else by accident?**
 
@@ -323,9 +323,9 @@ They are good general-purpose tools that can freeze/disable many apps. This proj
 
 The app is one Activity plus one local HTML file, with only the bundled Shizuku/AndroidX jars. One PowerShell script calling aapt2, d8 and apksigner is enough; it keeps the repo small and transparent. You can still open `app/src/main` in Android Studio if you wire up a Gradle project.
 
-**How can I verify the APK?**
+**How can the APK be verified?**
 
-The release page includes the APK's SHA-256. Clone the repo and build it yourself to compare code/resources. The release APK is signed with the maintainer's private key (not published), so matching the certificate alone is not a proof; a matching SHA-256 simply means you have the same release file.
+The release page includes the APK's SHA-256. Clone the repo and build it to compare code and resources. The release APK is signed with the maintainer's private key (not published), so matching the certificate alone is not a proof; a matching SHA-256 simply means you have the same release file.
 
 **Is it safe?**
 
@@ -336,13 +336,13 @@ Source and permissions are public, and it has no network access or background se
 
 ### 📣 What people report when installs are blocked (as of 2026-12-19)
 
-> This is a summary of public community reports, tutorials and user feedback — **not our own test results, and not a recommendation to bypass security protections**. Policies differ by brand and OS version and keep changing. Disabling protections carries risk; install only sources you trust.
+> This is a summary of public community reports, tutorials and user feedback — **not this project's own test results, and not a recommendation to bypass security protections**. Policies differ by brand and OS version and keep changing. Disabling protections carries risk; install only sources you trust.
 
 The short version: **"Turn on airplane mode / cut the network and install" only worked against older cloud lookups and is no longer reliable.** More and more blocks are decided locally by the installer, Phone Manager or the OS security policy, so they still apply offline. Common reports look like this:
 
 | Message / device | What users report | Common replies | Relation to 别装 |
 |---|---|---|---|
-| OPPO / OnePlus ColorOS: 「高风险应用……暂时无法安装」 or 「发现高危病毒」 | Often only a "Cancel" button; airplane mode or cutting the network still gets blocked — could be a deeper Phone Manager block | Older guides still mention airplane mode; others say open Phone Manager → Settings → Security protection and disable "App installation monitoring", or open Virus scan → Risk control centre and release the app from control (this weakens security; restore it afterwards) | **This project only touches ColorOS `com.oplus.appdetail` and `com.coloros.phonemanager`**. In our test both had to be disabled before the blocked Shizuku Next installed; see above |
+| OPPO / OnePlus ColorOS: 「高风险应用……暂时无法安装」 or 「发现高危病毒」 | Often only a "Cancel" button; airplane mode or cutting the network still gets blocked — could be a deeper Phone Manager block | Older guides still mention airplane mode; others say open Phone Manager → Settings → Security protection and disable "App installation monitoring", or open Virus scan → Risk control centre and release the app from control (this weakens security; restore it afterwards) | **This project only touches ColorOS `com.oplus.appdetail` and `com.coloros.phonemanager`**. In this project's test both had to be disabled before the blocked Shizuku Next installed; see above |
 | Xiaomi HyperOS 3: 「当前安装环境存在风险，请联网后重试」 | Users say it installed before an update but fails afterwards, even in airplane mode; discussions mention 安全守护 / 增强防护 | Community replies: turn off Enhanced Protection under Security Guard / switch to Standard mode, or search "病毒" in Settings and disable install monitoring / virus scanning (also weakens security) | **Not applicable.** 别装 only recognises the two ColorOS package names above; other brands usually show 「未安装」 |
 | Huawei HarmonyOS 5–7: 「无法联网检测」 or 「请联网后重试」; some versions no longer offer turning off 纯净模式 | Users say disabling Pure Mode plus airplane mode used to work, but now airplane mode itself demands an online check | A Huawei developer-forum reply says the online verification cannot be completed offline and turning off Pure Mode is not a substitute; users mention downloading via another browser, installing on an older Huawei phone and cloning, or filing a ticket — mostly individual reports, not a universal fix | **Not applicable** |
 | Stock Android / Google Play Protect: "App blocked to protect your device" | Often seen with apps from outside Play, especially those requesting accessibility, notification-listener or other sensitive permissions | Common replies: temporarily turn off Play Protect or send the app to Google for scanning; handle Advanced Protection first if enabled; Android 15/16 may also require confirming Restricted Settings from the system App info page after installation | **Not applicable.** 别装 does not touch Play Protect, network or account policies |
@@ -404,7 +404,7 @@ Public references (external material; not endorsed or guaranteed by this project
 - **Not an official project.** This is an independent open-source project. It is not affiliated with, sponsored by, or endorsed by OPPO, ColorOS, OnePlus, realme, Google, or RikkaApps / Shizuku. Names and icons are mentioned for identification only.
 - **Icon source (third-party artwork).** `docs/icon.png` and the launcher icons in `app/src/main/res/mipmap-*/ic_launcher*.png` are a modified version of the app icon extracted from `com.oplus.appdetail` on the author's own test phone, with a red cross added. All copyright, trademark and other rights in the original artwork and the Android robot belong to their respective owners. **The author claims no rights in the original artwork and does not represent that any licence has been obtained.**
 - **Scope of the MIT licence.** The MIT License in this repository applies only to the project's original source code, documentation and original assets. **It does not cover the third-party icon / marks described above.** If you fork, redistribute or use the project commercially, evaluate and bear the intellectual-property risks yourself; the safest option is to **replace the icon with your own original artwork**.
-- **Purpose and takedown-friendly correction.** The icon is used solely to help users identify which component this tool controls (unofficial, non-commercial, no endorsement implied). If any rights holder objects to the icon, name or references used here, please open a GitHub Issue; we will respect the rights holder's wishes and promptly replace the icon, adjust the name or remove the material. We do not seek a dispute.
+- **Purpose and takedown-friendly correction.** The icon is used solely to help users identify which component this tool controls (unofficial, non-commercial, no endorsement implied). If any rights holder objects to the icon, name or references used here, please open a GitHub Issue; the author will respect the rights holder's wishes and promptly replace the icon, adjust the name or remove the material. No dispute is intended.
 - **No licence or legal advice.** This notice is not a licence to, or legal advice on, any third-party intellectual property. You use the project (including its icon) at your own risk. If you are not sure whether redistribution is permitted in your jurisdiction, do not redistribute it or obtain permission from the rights holder first.
 
 ## License
